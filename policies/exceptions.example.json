@@ -1,0 +1,13 @@
+{
+  "exceptions": [
+    {
+      "rule_id": "JAR-SEC-CLEARTEXT",
+      "path_pattern": "*vendor-sdk-*.jar!/default-test.properties",
+      "location_type": "jar_third_party",
+      "reason": "Confirmed vendor sample/default property file not loaded in CustomerOne production profile.",
+      "approved_by": "Nelby Joseph (CISO)",
+      "approval_ref": "EXC-2026-014",
+      "expires_on": "2027-06-30"
+    }
+  ]
+}

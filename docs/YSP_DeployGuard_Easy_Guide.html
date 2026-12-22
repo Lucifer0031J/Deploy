@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YSP DeployGuard — Simple Scan Guide</title>
+<style>
+  :root {
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --navy: #0B1220;
+    --navy2: #172554;
+    --accent: #F59E0B;
+    --text: #0F172A;
+    --muted: #64748B;
+    --green: #059669;
+    --amber: #D97706;
+    --red: #DC2626;
+    --blue: #2563EB;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #0F1D3D 60%, var(--navy2) 100%);
+    color: #fff; border-bottom: 4px solid var(--accent); padding: 28px 24px;
+  }
+  .hero-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .mark { background: var(--accent); color: var(--navy); font-weight: 900; padding: 4px 10px; border-radius: 6px; font-size: 13px; letter-spacing: .06em; }
+  .sub { color: #CBD5E1; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .hero h1 { margin: 4px 0 6px; font-size: 26px; font-weight: 800; }
+  .hero p { margin: 0; color: #CBD5E1; max-width: 720px; }
+  .btn {
+    background: var(--accent); color: var(--navy); border: none; border-radius: 8px;
+    padding: 9px 16px; font-weight: 800; font-size: 12.5px; cursor: pointer;
+  }
+  .wrap { max-width: 1120px; margin: 22px auto 48px; padding: 0 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.05);
+  }
+  h2 { margin: 0 0 8px; font-size: 18px; color: var(--navy); border-bottom: 2px solid #F1F5F9; padding-bottom: 6px; }
+  h3 { margin: 14px 0 6px; font-size: 14.5px; color: var(--navy); }
+  p { margin: 6px 0 10px; }
+  .decision-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .dbox { border-radius: 10px; padding: 14px 16px; border: 2px solid; }
+  .d-green { background: #ECFDF5; border-color: #10B981; color: #065F46; }
+  .d-amber { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
+  .d-red { background: #FEF2F2; border-color: #EF4444; color: #991B1B; }
+  .dbox strong { display: block; font-size: 16px; margin-bottom: 4px; }
+  .callout {
+    background: #EFF6FF; border-left: 4px solid var(--blue); color: #1E3A8A;
+    padding: 10px 14px; border-radius: 6px; margin: 10px 0; font-size: 13px;
+  }
+  .warn {
+    background: #FEF2F2; border-left: 4px solid var(--red); color: #991B1B;
+    padding: 10px 14px; border-radius: 6px; margin: 10px 0; font-size: 13px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th { text-align: left; background: #F8FAFC; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 9px 10px; border-bottom: 2px solid var(--border); }
+  td { padding: 9px 10px; border-bottom: 1px solid #EEF2F6; vertical-align: top; }
+  code { background: #F1F5F9; padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  pre { background: #0F172A; color: #E2E8F0; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 11.5px; white-space: pre-wrap; word-break: break-word; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
+  .p-pass { background: #DCFCE7; color: #166534; }
+  .p-fail { background: #FEE2E2; color: #991B1B; }
+  .p-rev { background: #FEF3C7; color: #92400E; }
+  .check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+  .cbox { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #F8FAFC; }
+  .cbox h3 { margin: 0 0 4px; font-size: 14px; }
+  .cbox p { margin: 4px 0; font-size: 13px; color: #334155; }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; }
+  .step { background: #F8FAFC; border: 1px solid var(--border); border-top: 3px solid var(--navy); border-radius: 8px; padding: 10px; font-size: 12px; }
+  .step b { display: block; color: var(--navy); margin-bottom: 3px; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 20px; }
+  @media (max-width: 900px) {
+    .decision-grid, .check-grid, .steps { grid-template-columns: 1fr; }
+  }
+  @page { size: A4; margin: 10mm; }
+  @media print {
+    body { background: #fff; font-size: 11.5px; }
+    .btn { display: none; }
+    .wrap { margin: 10px auto 0; padding: 0; max-width: none; }
+    .hero { padding: 18px 20px; }
+    .card { box-shadow: none; break-inside: avoid; padding: 14px 16px; margin-bottom: 12px; }
+    table { font-size: 10.5px; }
+    th, td { padding: 5px 8px; }
+    tr { break-inside: avoid; }
+    .cbox { padding: 9px 12px; }
+    .cbox p { font-size: 11px; line-height: 1.45; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .check-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    pre { font-size: 9.8px; overflow: visible; }
+    .pill { white-space: nowrap; }
+    .hero, .pill, .dbox, th, .callout, .warn, pre, .cbox, .step { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="brand"><span class="mark">YSP</span><span class="sub">DeployGuard &middot; Simple Scan Guide</span></div>
+      <h1>What We Check &amp; How Our Logic Works</h1>
+      <p>A plain-English guide for Release Team, AMS Team, Delivery Team, IT/KMU, and Management &mdash; aligned to <strong>YSP Production Deployment Security Guidelines v1.0 (10 Dec 2026)</strong>.</p>
+    </div>
+    <button class="btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2>1. What Is This Tool? (1-Minute Summary)</h2>
+    <p>Think of <strong>YSP DeployGuard</strong> as an <strong>airport security scanner</strong> for every deployment folder, patch, WAR, ZIP, or settings update before it goes to Production.</p>
+    <p>It checks file names, file types, folders, settings files, browser code, and even inside JAR files &mdash; <strong>safely in memory</strong> (never unpacking untrusted ZIPs to disk). At the top of every report, it gives one clear answer:</p>
+    <div class="decision-grid">
+      <div class="dbox d-green"><strong>&#10003; READY TO DEPLOY</strong>No FAIL and no NEEDS REVIEW items. Finish manual IT/KMU &amp; after-deploy browser checks, then deploy. <em>(Exit code 0)</em></div>
+      <div class="dbox d-amber"><strong>! NEEDS REVIEW</strong>No blocking FAIL in our files, but at least one item needs a quick check (e.g., date in name, 32-hex code, or vendor JAR property). <em>(Exit code 1)</em></div>
+      <div class="dbox d-red"><strong>&#10005; DO NOT DEPLOY</strong>One or more blocking FAIL issues in our files. Stop right away, fix them, and scan again. <em>(Exit code 2)</em></div>
+    </div>
+    <div class="callout"><strong>Security Promise:</strong> Real passwords, API keys, tokens, and private keys are <strong>never</strong> shown in any HTML report, CSV, JSON, or screen output.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Dates, Backups &amp; Unnecessary File Types &mdash; Will They Be Flagged?</h2>
+    <p><strong>Yes!</strong> Here are real examples showing what happens for each type of filename:</p>
+    <table>
+      <thead><tr><th>File Name</th><th>Folder</th><th>Result</th><th>Simple Reason</th></tr></thead>
+      <tbody>
+        <tr><td><code>login.jsp</code></td><td>Public</td><td><span class="pill p-pass">PASS</span></td><td>Approved file type, clean name.</td></tr>
+        <tr><td><code>logo.png</code></td><td>Public</td><td><span class="pill p-pass">PASS</span> / <span class="pill p-rev">REVIEW</span></td><td>Allowed in Standard mode; <em>Needs Review</em> in Strict CISO mode (4-ext baseline).</td></tr>
+        <tr><td><code>jquery-3.7.1.min.js</code></td><td>Public</td><td><span class="pill p-pass">PASS</span></td><td>Normal library version (<code>3.7.1</code> is not a date).</td></tr>
+        <tr><td><code>may_banner.png</code></td><td>Public</td><td><span class="pill p-pass">PASS</span></td><td>Normal word, not a date.</td></tr>
+        <tr><td><code>login.jsp_26_backup</code></td><td>Public</td><td><span class="pill p-fail">FAIL</span></td><td>Not on whitelist + backup copy (Tomcat would show raw JSP code!).</td></tr>
+        <tr><td><code>login_2026_backup.jsp</code></td><td>Public</td><td><span class="pill p-fail">FAIL</span></td><td>Backup word before <code>.jsp</code>.</td></tr>
+        <tr><td><code>login_copy.jsp</code></td><td>Public</td><td><span class="pill p-fail">FAIL</span></td><td>Copy word before <code>.jsp</code>.</td></tr>
+        <tr><td><code>login_2026-12-22.jsp</code></td><td>Public</td><td><span class="pill p-rev">NEEDS REVIEW</span></td><td>Contains a date &mdash; check if it is an old backup copy.</td></tr>
+        <tr><td><code>login_22122026.jsp</code> / <code>login_221226.jsp</code></td><td>Public</td><td><span class="pill p-rev">NEEDS REVIEW</span></td><td>Contains a date stamp (<code>DDMMYYYY</code> / <code>DDMMYY</code>).</td></tr>
+        <tr><td><code>login_22Dec2026.jsp</code> / <code>2026-12-22_home.html</code></td><td>Public</td><td><span class="pill p-rev">NEEDS REVIEW</span></td><td>Contains a calendar date with month name or at the start.</td></tr>
+        <tr><td><code>login_final.jsp</code></td><td>Public</td><td><span class="pill p-rev">NEEDS REVIEW</span></td><td>Contains leftover word like <code>final</code>, <code>old</code>, <code>prev</code>, <code>latest</code>.</td></tr>
+        <tr><td><code>notes.txt</code> / <code>statement.pdf</code> / <code>web.xml</code></td><td>Public</td><td><span class="pill p-fail">FAIL</span></td><td>Not on the public whitelist. Anything other than approved web/image types fails.</td></tr>
+        <tr><td><code>Makefile</code> (no extension)</td><td>Public</td><td><span class="pill p-fail">FAIL</span></td><td>No extension &mdash; not on the public whitelist.</td></tr>
+        <tr><td><code>dump.sql</code> / <code>debug.log</code> / <code>old.zip</code></td><td><code>WEB-INF/</code></td><td><span class="pill p-fail">FAIL</span></td><td>Unnecessary file types flagged even inside protected folders (YSP Sec. 4.5).</td></tr>
+        <tr><td><code>invoice.jrxml</code></td><td>Public</td><td><span class="pill p-fail">FAIL</span></td><td>Report files are never allowed in public folders.</td></tr>
+        <tr><td><code>reports/jrxml/</code> (folder)</td><td>Public</td><td><span class="pill p-fail">FAIL</span></td><td><code>jrxml</code> folder is never allowed in public folders (YSP Sec. 10.1).</td></tr>
+        <tr><td><code>invoice.jrxml</code></td><td><code>WEB-INF/reports/</code></td><td><span class="pill p-rev">NEEDS REVIEW</span></td><td>Allowed inside protected folders only when Delivery confirms it is needed.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>3. All 11 Security Checks Explained in Simple Logic</h2>
+    <div class="check-grid">
+      <div class="cbox">
+        <h3>1. Public File Whitelist (NO Blacklist)</h3>
+        <p>We keep a short list of allowed file types in public folders (<code>.html, .js, .css, .jsp</code> + approved images in Standard mode). <strong>Everything else is flagged.</strong> Uppercase <code>.JSP</code> is also flagged because Linux Tomcat treats it as plain text.</p>
+      </div>
+      <div class="cbox">
+        <h3>2. Backup, Date &amp; Extra Files</h3>
+        <p>Checks both public and protected folders for backup endings (<code>.bak, .old, _backup, .orig, ~, .tmp, .swp, .copy</code>), real calendar dates (<code>2026-12-22, 221226, 22Dec2026</code>), copy words (<code>final, prev, old</code>), and extra files in <code>WEB-INF/</code> (<code>.sql, .log, .zip, .csv, .pdf, .map</code>).</p>
+      </div>
+      <div class="cbox">
+        <h3>3. Passwords &amp; API Keys in Our Files</h3>
+        <p>Reads settings files and web code for filled-in passwords, API keys, tokens, JWTs, AWS keys, and DB passwords inside URLs. <strong>Blank templates</strong> (<code>password=</code>) and <strong>variables</strong> (<code>${DB_PASS}</code>) pass cleanly! Any secret inside browser <code>.js/.html/.jsp</code> always fails.</p>
+      </div>
+      <div class="cbox">
+        <h3>4. 32-Character Hex Codes (YSP Sec. 7.3)</h3>
+        <p>Runs 3 tests in memory: (a) <strong>Decode test</strong> &mdash; if it turns into readable text, it is plain text in disguise (<strong>FAIL</strong>); (b) <strong>Reuse test</strong> &mdash; same value used in 2 places (<strong>FAIL</strong>); (c) <strong>Source check</strong> &mdash; confirm IT/KMU created it, not Delivery (<strong>NEEDS REVIEW</strong>).</p>
+      </div>
+      <div class="cbox">
+        <h3>5. Our JARs vs. Third-Party JARs</h3>
+        <p>Reads <code>.properties, .yml, .xml, .pem, .key</code> inside JARs in memory. <strong>Our JARs</strong> (editable) fail deployment on issues. <strong>Third-party vendor JARs</strong> (cannot edit directly) are put in a separate box and marked <strong>NEEDS REVIEW</strong>.</p>
+      </div>
+      <div class="cbox">
+        <h3>6. Private Keys &amp; Certificates</h3>
+        <p>Blocks <code>.key, .der, id_rsa</code> and any file containing a <code>PRIVATE KEY</code> block. Allows <code>.p12/.jceks</code> only inside protected/secure folders (marked <em>Needs Review</em> for IT/KMU <code>keytool</code> check).</p>
+      </div>
+      <div class="cbox">
+        <h3>7. PDF &amp; Report Files (JRXML)</h3>
+        <p>Flags any <code>.pdf</code>, <code>.jrxml</code>, <code>.jasper</code>, or <code>jrxml/</code> folder in public locations as <strong>FAIL</strong>. Protected <code>WEB-INF/reports/</code> files are marked <strong>NEEDS REVIEW</strong> to confirm purpose.</p>
+      </div>
+      <div class="cbox">
+        <h3>8. Risky Settings (Red Flags)</h3>
+        <p>Flags <code>DEBUG</code> logging, <code>show-sql=true</code>, SSL checks turned off (<code>trustAll=true, ALLOW_ALL</code>), open admin pages (<code>*</code>), wildcard CORS (<code>*</code>), test users/demo mode, UAT/<code>localhost</code> URLs, and session timeout over 30 minutes.</p>
+      </div>
+      <div class="cbox">
+        <h3>9. Browser Files Safety</h3>
+        <p>Flags test pages (<code>test.jsp, debug.jsp</code>), HTML comments with passwords/TODOs (visible in browsers!), internal IPs (<code>10.x / 192.168.x</code>), <code>DEBUG=true</code>, <code>console.log(token)</code>, and CSV-like <code>.js</code> files as <strong>NEEDS REVIEW</strong> (so harmless messages don&rsquo;t block releases). Scripts inside <code>.svg</code> images always <strong>FAIL</strong>.</p>
+      </div>
+      <div class="cbox">
+        <h3>10. Upload, Log &amp; Temp Paths</h3>
+        <p>Checks settings like <code>upload.dir, export.path, report.output, java.io.tmpdir</code> and log paths so nothing writes customer files or logs inside public <code>/webapps/</code> folders.</p>
+      </div>
+      <div class="cbox">
+        <h3>11. Package Safety, Links &amp; Hashes</h3>
+        <p>Stops unsafe ZIP paths (<code>../../</code> Zip Slip) without extracting, blocks Zip Bombs, flags shortcut links and hidden files (<code>.git, .env, .DS_Store</code>), verifies Delivery SHA-256 lists, and compares against live Production settings (secrets hidden).</p>
+      </div>
+      <div class="cbox">
+        <h3>Separate Hashes Dropdown (Below Report)</h3>
+        <p>Every scanned file gets a <strong>SHA-256 fingerprint</strong> inside a neat, closed-by-default dropdown at the bottom of the report &mdash; with search, scope filter, Copy button, and CSV download.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. What Is Scanned vs. What Is NOT Scanned</h2>
+    <table>
+      <thead><tr><th>Scanned Automatically &#10003;</th><th>NOT Scanned Automatically &#9888; (and Why)</th></tr></thead>
+      <tbody>
+        <tr><td>Every file's name, folder, size, and SHA-256 hash</td><td><strong>Compiled <code>.class</code> files</strong> &mdash; hashed &amp; checked by name, not decompiled.</td></tr>
+        <tr><td>All public files against the strict extension whitelist</td><td><strong>Images, fonts, PDFs, Office docs</strong> &mdash; hashed &amp; type-checked, not text-read.</td></tr>
+        <tr><td>All protected <code>WEB-INF/</code> and <code>META-INF/</code> files</td><td><strong>Password-protected <code>.p12/.jceks</code> &amp; encrypted ZIPs</strong> &mdash; checked manually by IT/KMU with <code>keytool</code>.</td></tr>
+        <tr><td>All text/config/web files &amp; JAR contents (in memory)</td><td><strong>Shortcut links &amp; oversized files</strong> &mdash; skipped safely so the tool cannot hang or jump folders.</td></tr>
+        <tr><td>SHA-256 manifest match &amp; live Production config diff</td><td><strong>Post-deploy HTTP 404 checks, Linux permissions, runtime uploads &amp; IT/KMU source</strong> &mdash; verified manually after/during deployment.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>5. How to Run It</h2>
+    <pre># Windows
+py deploy_guard.py scan "D:\staging\REL-2026-123\customerone" --app CustomerOne --ref REL-2026-123 --csv
+
+# Oracle Linux
+python3 deploy_guard.py scan /app/staging/REL-2026-123/customerone --app CustomerOne --ref REL-2026-123 --csv</pre>
+    <p>Useful optional flags: <code>--profile strict-ciso</code> (only 4 core extensions), <code>--mode config</code> (settings-only patch), <code>--manifest file.sha256</code>, <code>--baseline /path/to/prod</code>, <code>--exceptions exceptions.json</code>, <code>--first-party-jar "myapp-*"</code>.</p>
+  </section>
+
+  <section class="card">
+    <h2>6. What To Do When You See DO NOT DEPLOY (YSP Ch. 13)</h2>
+    <div class="steps">
+      <div class="step"><b>1. Stop</b>Do not deploy the package (not even part of it).</div>
+      <div class="step"><b>2. Share Report</b>Send the HTML report. Never paste real passwords in email or chat.</div>
+      <div class="step"><b>3. Tell Nelby</b>Call/email Nelby Joseph immediately if Delivery sent any secret or key.</div>
+      <div class="step"><b>4. Fix It</b>Delivery removes bad files; IT/KMU provides (and rotates) Prod secrets.</div>
+      <div class="step"><b>5. Re-Scan</b>Run DeployGuard again on the full fixed package.</div>
+      <div class="step"><b>6. Approve</b>Deploy only after clean scan &amp; Team Lead signs the 25-item checklist.</div>
+    </div>
+    <div class="warn" style="margin-top:12px;"><strong>CISO Contact:</strong> Nelby Joseph &middot; <code>nelby.joseph@yalamanchili.com.sg</code> &middot; +61 423 881 833</div>
+  </section>
+
+  <section class="card">
+    <h2>7. How This Matches the YSP Guideline Document</h2>
+    <table>
+      <thead><tr><th>YSP Chapter</th><th>What It Covers</th><th>Covered by DeployGuard?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ch. 3</strong></td><td>Public vs. Protected folders &amp; Tomcat behavior</td><td>Yes &mdash; auto separation + uppercase <code>.JSP</code> check</td></tr>
+        <tr><td><strong>Ch. 4</strong></td><td>Package intake, SHA-256, Zip Slip, extra files, symlinks</td><td>Yes &mdash; in-memory scan, manifest, Zip Slip/Bomb guard, hidden/links</td></tr>
+        <tr><td><strong>Ch. 5</strong></td><td>Public folder allow-list &amp; browser code review</td><td>Yes &mdash; strict whitelist + JS/JSP/HTML/SVG checks + Strict CISO mode</td></tr>
+        <tr><td><strong>Ch. 6</strong></td><td>Settings review, red flags &amp; baseline diff</td><td>Yes &mdash; all Table 6-1 red flags + redacted <code>--baseline</code> diff</td></tr>
+        <tr><td><strong>Ch. 7</strong></td><td>No clear-text secrets &amp; 32-char hex checks</td><td>Yes &mdash; clear-text, tokens, hex decode &amp; reuse tests, strict redaction</td></tr>
+        <tr><td><strong>Ch. 8</strong></td><td>Secrets only from IT/KMU</td><td>Yes &mdash; blank templates pass; populated values flagged for check</td></tr>
+        <tr><td><strong>Ch. 9</strong></td><td>Private keys &amp; keystores</td><td>Yes &mdash; <code>.key/.der/PRIVATE KEY</code> blocked; <code>.p12/.jceks</code> checked</td></tr>
+        <tr><td><strong>Ch. 10</strong></td><td>JRXML &amp; PDF files</td><td>Yes &mdash; blocked in public + <code>jrxml/</code> folder + protected review</td></tr>
+        <tr><td><strong>Ch. 11</strong></td><td>Upload, export, report &amp; temp paths</td><td>Yes &mdash; config path checks + post-deploy reminder</td></tr>
+        <tr><td><strong>Ch. 13</strong></td><td>Issue handling workflow</td><td>Yes &mdash; stop decision, no raw secrets, escalation steps</td></tr>
+        <tr><td><strong>Ch. 14</strong></td><td>25-item checklist &amp; HTTP probes</td><td>Yes &mdash; auto-filled Table 14-1 checklist + sign-off + probe reminder</td></tr>
+        <tr><td><strong>Ch. 16</strong></td><td>Compliance mapping</td><td>Yes &mdash; PCI DSS v4.0.1, ISO 27001:2022, OWASP ASVS/WSTG, CWE</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:10px;"><strong>False Positives &amp; Approved Exceptions:</strong> Rules that could trigger false alarms (dates, copy words, third-party JARs, <code>console.log</code>, CSV-like <code>.js</code>) are marked <strong>NEEDS REVIEW</strong> instead of blocking deployment. Confirmed exceptions can be recorded in <code>exceptions.json</code> with approver name, ticket ref, and expiry date.</div>
+  </section>
+
+  <div class="footer">YSP DeployGuard v1.0.0 &middot; Aligned to YSP Production Deployment Security Guidelines v1.0 (10 Dec 2026) &middot; Offline Share-Ready Guide</div>
+</main>
+</body>
+</html>

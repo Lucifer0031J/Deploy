@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YSP DeployGuard Report — CustomerOne (REL-2026-123)</title>
+<style>
+  :root {
+    --bg: #F1F5F9;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --navy: #0B1220;
+    --navy-2: #172554;
+    --accent: #F59E0B;
+    --blue: #2563EB;
+    --green: #059669;
+    --amber: #D97706;
+    --red: #DC2626;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12px; }
+  .nowrap { white-space: nowrap; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); }
+
+  /* Header / Hero (UpGuard-inspired dark executive band + YSP gold stripe) */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #0F1D3D 55%, var(--navy-2) 100%);
+    color: #fff;
+    border-bottom: 4px solid var(--accent);
+    padding: 26px 28px 24px;
+  }
+  .hero-inner { max-width: 1340px; margin: 0 auto; }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .brand-mark {
+    background: var(--accent); color: var(--navy); font-weight: 900; font-size: 14px;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: 0.06em;
+  }
+  .brand-sub { color: #CBD5E1; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+  .hero h1 { margin: 4px 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; color: #CBD5E1; font-size: 12.5px; margin-top: 8px; }
+  .hero-meta strong { color: #FFFFFF; font-weight: 600; }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    appearance: none; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08);
+    color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: background .15s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.18); }
+  .btn-primary { background: var(--accent); color: var(--navy); border-color: var(--accent); }
+  .btn-primary:hover { background: #FBBF24; }
+
+  .hero-score-band {
+    display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: center;
+    margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .verdict-card {
+    background: #FEF2F2; color: #991B1B; border: 2px solid #EF4444;
+    border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px;
+  }
+  .verdict-icon {
+    width: 46px; height: 46px; min-width: 46px; border-radius: 50%;
+    background: #DC2626; color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900;
+  }
+  .verdict-eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+  .verdict-title { font-size: 22px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.15; margin: 2px 0; }
+  .verdict-reason { font-size: 13px; margin: 2px 0 0; }
+
+  /* Layout container */
+  .container { max-width: 1340px; margin: 20px auto 48px; padding: 0 24px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 18px;
+  }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .section-head h2 { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+  .section-sub { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  /* KPI Strip */
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+  .c-red { color: var(--red); }
+  .c-amber { color: var(--amber); }
+  .c-green { color: var(--green); }
+  .c-blue { color: var(--blue); }
+
+  /* Ownership Split Banner (Editable vs 3rd-Party JARs) */
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .split-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .split-left { border-left: 4px solid var(--red); }
+  .split-right { border-left: 4px solid var(--blue); }
+  .split-title { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+  .split-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .split-nums { text-align: right; min-width: 120px; }
+  .split-big { font-size: 28px; font-weight: 900; line-height: 1; }
+  .split-small { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* Analytics row */
+  .analytics-grid { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 14px; margin-bottom: 18px; }
+  .bar-row { display: grid; grid-template-columns: 74px 1fr 34px; gap: 10px; align-items: center; margin: 8px 0; }
+  .bar-label { font-size: 11px; font-weight: 700; color: #334155; }
+  .bar-track { background: #E2E8F0; height: 10px; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; min-width: 2px; }
+  .bar-count { font-size: 12px; font-weight: 700; text-align: right; color: var(--navy); }
+
+  .donut-wrap { display: flex; align-items: center; gap: 18px; }
+  .donut-legend { font-size: 12.5px; line-height: 1.9; color: #334155; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+
+  .ext-chip { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; margin: 2px 3px 2px 0; font-family: ui-monospace, monospace; }
+  .ext-core { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .ext-asset { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+  .ext-asset-review { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+  .ext-obs { display: inline-block; background: #F1F5F9; color: #334155; padding: 2px 7px; border-radius: 5px; font-size: 11px; margin: 2px 3px 2px 0; font-family: ui-monospace, monospace; }
+
+  /* Pills & Severity Badges */
+  .pill {
+    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .pill-pass { background: #DCFCE7; color: #166534; }
+  .pill-fail { background: #FEE2E2; color: #991B1B; }
+  .pill-review { background: #FEF3C7; color: #92400E; }
+  .pill-supp { background: #E0E7FF; color: #3730A3; }
+  .pill-na { background: #F1F5F9; color: #64748B; }
+
+  .sev {
+    display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 10.5px;
+    font-weight: 800; letter-spacing: .04em; min-width: 68px; text-align: center;
+  }
+  .sev-critical { background: #991B1B; color: #FFFFFF; }
+  .sev-high { background: #EA580C; color: #FFFFFF; }
+  .sev-medium { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+  .sev-low { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+  .sev-info { background: #F1F5F9; color: #475569; }
+
+  .mb { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 3px; }
+  .mb-c { background: #FEE2E2; color: #991B1B; }
+  .mb-h { background: #FFEDD5; color: #9A3412; }
+  .mb-m { background: #FEF3C7; color: #92400E; }
+  .mb-l { background: #DBEAFE; color: #1E40AF; }
+
+  .scope-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .scope-pub { background: #FEE2E2; color: #7F1D1D; }
+  .scope-ed { background: #F1F5F9; color: #334155; }
+  .scope-tp { background: #DBEAFE; color: #1E3A8A; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; padding: 10px 10px; font-size: 11px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .04em;
+    border-bottom: 2px solid var(--border); background: #F8FAFC;
+  }
+  td { padding: 10px 10px; border-bottom: 1px solid #EEF2F6; vertical-align: top; }
+  .cat-name { font-weight: 700; color: var(--navy); }
+  .cat-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; max-width: 460px; }
+  .mini-score-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+  .mini-track { flex: 1; height: 7px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 99px; }
+  .mini-num { font-weight: 800; font-size: 12px; min-width: 26px; text-align: right; }
+
+  /* Findings interactive controls */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tab-btn {
+    appearance: none; border: 1px solid var(--border); background: #F8FAFC; color: #334155;
+    padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .filter-input, .filter-select {
+    border: 1px solid #CBD5E1; border-radius: 8px; padding: 6px 10px; font-size: 12px; background: #fff; color: var(--text);
+  }
+  .filter-input { min-width: 220px; flex: 1; max-width: 340px; }
+
+  .finding-row { cursor: pointer; transition: background .12s; }
+  .finding-row:hover { background: #F8FAFC; }
+  .id-cell { font-weight: 700; color: var(--navy); }
+  .chev { display: inline-block; width: 12px; color: var(--muted); font-size: 11px; margin-right: 4px; transition: transform .15s; }
+  .chev.open { transform: rotate(90deg); }
+  .f-title { font-weight: 700; color: var(--navy); }
+  .f-path { color: var(--muted); font-size: 11.5px; word-break: break-all; margin-top: 2px; }
+  .detail-panel { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .detail-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+  .d-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 4px; }
+  .d-label-inline { font-weight: 700; color: var(--muted); font-size: 12px; }
+  .d-text { margin: 0 0 10px; font-size: 12.5px; color: #1E293B; }
+  .d-code {
+    margin: 0 0 8px; background: #0F172A; color: #E2E8F0; padding: 9px 12px;
+    border-radius: 6px; font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .d-meta-row { font-size: 12px; display: grid; gap: 4px; margin-bottom: 10px; }
+  .comp-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .comp-tag { background: #E2E8F0; color: #1E293B; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 600; }
+  .detail-supp { background: #EEF2FF; border: 1px solid #C7D2FE; color: #312E81; padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-top: 6px; }
+
+  /* Scanned vs Not Scanned */
+  .scan-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 14px; margin-bottom: 14px; }
+  .scan-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #F8FAFC; }
+  .scan-box h3 { margin: 0 0 8px; font-size: 13.5px; color: var(--navy); }
+  .scan-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: #334155; }
+  .scan-list li { margin: 4px 0; }
+  .ns-chip { display: inline-block; background: #E2E8F0; color: #334155; padding: 2px 8px; border-radius: 99px; font-size: 11px; margin: 2px 4px 2px 0; }
+  .ns-cat { background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+  .f-path-ns { max-width: 420px; word-break: break-all; }
+
+  /* Collapsible dropdown (Hashes section below & optional sub-details) */
+  details.dropdown-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+  }
+  details.dropdown-card > summary {
+    list-style: none; cursor: pointer; padding: 16px 22px; display: flex;
+    justify-content: space-between; align-items: center; gap: 12px;
+    background: #FFFFFF; user-select: none;
+  }
+  details.dropdown-card > summary::-webkit-details-marker { display: none; }
+  details.dropdown-card > summary:hover { background: #F8FAFC; }
+  .dd-title { font-size: 16px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+  .dd-arrow {
+    display: inline-flex; width: 24px; height: 24px; border-radius: 6px; background: #F1F5F9;
+    align-items: center; justify-content: center; font-size: 12px; transition: transform .18s;
+  }
+  details[open] > summary .dd-arrow { transform: rotate(90deg); background: var(--navy); color: #fff; }
+  .dd-body { padding: 0 22px 20px; border-top: 1px solid var(--border); }
+  .h-path { max-width: 390px; word-break: break-all; }
+  .h-sha { display: flex; align-items: center; gap: 8px; word-break: break-all; color: #334155; }
+  .copy-btn {
+    appearance: none; border: 1px solid #CBD5E1; background: #fff; color: #334155;
+    border-radius: 5px; padding: 2px 7px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .copy-btn:hover { background: #F1F5F9; }
+
+  /* Sub-details (Diffs) */
+  details.sub-details { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+  summary.sub-summary { cursor: pointer; padding: 9px 14px; background: #F8FAFC; display: flex; justify-content: space-between; font-weight: 700; }
+  .diff-body { font-family: ui-monospace, monospace; font-size: 11.5px; padding: 10px; background: #0F172A; color: #CBD5E1; overflow-x: auto; }
+  .diff-add { color: #86EFAC; background: rgba(22,163,74,.14); }
+  .diff-del { color: #FCA5A5; background: rgba(220,38,38,.14); }
+  .diff-hdr { color: #93C5FD; font-weight: 700; }
+  .diff-s-add { color: #059669; font-weight: 700; }
+  .diff-s-del { color: #DC2626; font-weight: 700; }
+
+  /* Sign-off grid */
+  .signoff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+  .signoff-box { border: 1px dashed #CBD5E1; border-radius: 8px; padding: 12px; background: #F8FAFC; }
+  .signoff-role { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .signoff-line { border-bottom: 1px solid #94A3B8; height: 28px; margin: 4px 0 6px; }
+  .signoff-sub { font-size: 11px; color: var(--muted); }
+
+  .warn-banner {
+    background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E;
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 12.5px;
+  }
+  .warn-banner ul { margin: 4px 0 0; padding-left: 18px; }
+  .info-note { background: #F1F5F9; padding: 8px 12px; border-radius: 6px; margin-top: 10px; font-size: 12px; color: #475569; }
+  .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; }
+  .footer { text-align: center; color: var(--muted); font-size: 11.5px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+  @media (max-width: 1024px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .analytics-grid, .split-grid, .scan-grid, .detail-grid, .signoff-grid { grid-template-columns: 1fr; }
+    .hero-score-band { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; }
+    .hero-actions, .filter-bar, .copy-btn { display: none !important; }
+    .card, details.dropdown-card { box-shadow: none; break-inside: avoid; }
+    .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pill, .sev, .verdict-card, .verdict-icon, .bar-fill, .mini-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div>
+        <div class="brand">
+          <span class="brand-mark">YSP</span>
+          <span class="brand-sub">DeployGuard &middot; Production Deployment Security Report</span>
+        </div>
+        <h1>CustomerOne &mdash; Release REL-2026-123</h1>
+        <div class="hero-meta">
+          <div>Environment: <strong>Production</strong></div>
+          <div>Policy: <strong>YSP Standard Web Deployment Policy</strong></div>
+          <div>Scan Mode: <strong>WEBAPP</strong></div>
+          <div>Generated: <strong>2026-12-22T20:35:00+05:30</strong></div>
+          <div>Duration: <strong>28 ms</strong></div>
+          <div>Reviewer: <strong>Release &amp; AMS Team</strong></div>
+        </div>
+        <div class="hero-meta" style="margin-top:4px;">
+          <div>Target: <strong class="mono">C:\Users\ganga\.gemini\antigravity\scratch\ysp-deploy-guard\sample_data\customerone_REL-2026-123</strong></div>
+          <div>Manifest: <strong>VERIFIED</strong></div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn" onclick="downloadFindingsCsv()">Findings CSV</button>
+        <button type="button" class="btn" onclick="downloadHashesCsv()">Hashes CSV</button>
+        <button type="button" class="btn" onclick="downloadJson()">Export JSON</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <div class="hero-score-band">
+      <div style="text-align:center;">
+        
+    <svg class="score-ring" viewBox="0 0 130 130" width="130" height="130" aria-label="Security Posture Score 0">
+      <circle cx="65" cy="65" r="52" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="11"/>
+      <circle cx="65" cy="65" r="52" fill="none" stroke="#DC2626" stroke-width="11"
+        stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"
+        transform="rotate(-90 65 65)"/>
+      <text x="65" y="60" text-anchor="middle" fill="#FFFFFF" font-size="30" font-weight="800" font-family="system-ui,-apple-system,sans-serif">0</text>
+      <text x="65" y="80" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="600" letter-spacing="0.06em" font-family="system-ui,-apple-system,sans-serif">GRADE F</text>
+      <text x="65" y="96" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="system-ui,-apple-system,sans-serif">/ 100</text>
+    </svg>
+      </div>
+      <div class="verdict-card">
+        <div class="verdict-icon">&#10005;</div>
+        <div>
+          <div class="verdict-eyebrow">Deployment Decision Gate</div>
+          <div class="verdict-title">DO NOT DEPLOY</div>
+          <p class="verdict-reason">Found 12 issue(s) that MUST be fixed before deploying (5 Critical, 6 High). Please stop this deployment and fix the items below (YSP Ch. 13).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  
+
+  <!-- KPI Summary Strip -->
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Active Findings</div>
+      <div class="kpi-val c-red">20</div>
+      <div class="kpi-sub">0 approved exception(s)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Critical / High</div>
+      <div class="kpi-val c-red">5 / 8</div>
+      <div class="kpi-sub">7 Medium &middot; 0 Low</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Public Allow-List</div>
+      <div class="kpi-val c-red">7 / 12</div>
+      <div class="kpi-sub">5 flagged non-whitelisted</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Files Discovered</div>
+      <div class="kpi-val c-blue">21</div>
+      <div class="kpi-sub">2.5 KB total root size</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">JARs Inspected</div>
+      <div class="kpi-val c-blue">2</div>
+      <div class="kpi-sub">1 1st-party &middot; 1 3rd-party</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Not Content-Scanned</div>
+      <div class="kpi-val c-amber">5</div>
+      <div class="kpi-sub">Bytecode, binaries, protected</div>
+    </div>
+  </section>
+
+  <!-- Editable vs Third-Party JAR Ownership Split -->
+  <section class="split-grid">
+    <div class="split-card split-left">
+      <div>
+        <div class="split-title">Our Files &mdash; We Can Fix These</div>
+        <div class="split-desc">Public web pages, settings files under WEB-INF/META-INF, loose patch files, and our own JAR files. Any FAIL here stops deployment.</div>
+      </div>
+      <div class="split-nums">
+        <div class="split-big c-red">19</div>
+        <div class="split-small">12 Fail &middot; 7 Review</div>
+      </div>
+    </div>
+    <div class="split-card split-right">
+      <div>
+        <div class="split-title">Third-Party JAR Files &mdash; Cannot Edit Directly</div>
+        <div class="split-desc">Settings/property files hidden inside vendor or library JARs. Marked 'Needs Review' so the team can check if they are safe or ask the vendor.</div>
+      </div>
+      <div class="split-nums">
+        <div class="split-big c-amber">1</div>
+        <div class="split-small">6 JAR files checked</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Analytics Row -->
+  <section class="analytics-grid">
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-head" style="margin-bottom:8px;">
+        <div>
+          <h2>Severity Distribution</h2>
+          <p class="section-sub">Active (non-suppressed) findings by severity</p>
+        </div>
+      </div>
+      
+        <div class="bar-row">
+          <div class="bar-label">CRITICAL</div>
+          <div class="bar-track"><div class="bar-fill" style="width:62.5%;background:#DC2626;"></div></div>
+          <div class="bar-count">5</div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label">HIGH</div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#EA580C;"></div></div>
+          <div class="bar-count">8</div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label">MEDIUM</div>
+          <div class="bar-track"><div class="bar-fill" style="width:87.5%;background:#D97706;"></div></div>
+          <div class="bar-count">7</div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label">LOW</div>
+          <div class="bar-track"><div class="bar-fill" style="width:0.0%;background:#2563EB;"></div></div>
+          <div class="bar-count">0</div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label">INFO</div>
+          <div class="bar-track"><div class="bar-fill" style="width:0.0%;background:#64748B;"></div></div>
+          <div class="bar-count">0</div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-head" style="margin-bottom:8px;">
+        <div>
+          <h2>Scan Coverage Breakdown</h2>
+          <p class="section-sub">Full content scanned vs. metadata/not-scanned</p>
+        </div>
+      </div>
+      
+    <div class="donut-wrap">
+      <svg viewBox="0 0 110 110" width="110" height="110" aria-label="Scan coverage">
+        <circle cx="55" cy="55" r="42" fill="none" stroke="#E2E8F0" stroke-width="14"/>
+        <circle cx="55" cy="55" r="42" fill="none" stroke="#2563EB" stroke-width="14"
+          stroke-dasharray="182.70 263.89" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+        <circle cx="55" cy="55" r="42" fill="none" stroke="#F59E0B" stroke-width="14"
+          stroke-dasharray="30.45 263.89" stroke-dashoffset="-182.70" transform="rotate(-90 55 55)"/>
+        <circle cx="55" cy="55" r="42" fill="none" stroke="#94A3B8" stroke-width="14"
+          stroke-dasharray="50.75 263.89" stroke-dashoffset="-213.14" transform="rotate(-90 55 55)"/>
+        <text x="55" y="54" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800" font-family="system-ui,sans-serif">86%</text>
+        <text x="55" y="69" text-anchor="middle" fill="#64748B" font-size="8.5" font-weight="600" font-family="system-ui,sans-serif">TEXT SCANNED</text>
+      </svg>
+      <div class="donut-legend">
+        <div><span class="dot" style="background:#2563EB"></span>Full Content Scanned: <strong>18</strong></div>
+        <div><span class="dot" style="background:#F59E0B"></span>Hashed / Path-Checked Only: <strong>3</strong></div>
+        <div><span class="dot" style="background:#94A3B8"></span>Not Content-Scanned Items: <strong>5</strong></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-head" style="margin-bottom:8px;">
+        <div>
+          <h2>Public Folder Extension Whitelist</h2>
+          <p class="section-sub">Strict allow-list only &mdash; NO blacklisting</p>
+        </div>
+      </div>
+      <div style="margin-bottom:6px;">
+        <div class="d-label" style="margin-bottom:3px;">Core CISO Baseline (Allowed)</div>
+        <span class="ext-chip ext-core">.css</span> <span class="ext-chip ext-core">.html</span> <span class="ext-chip ext-core">.js</span> <span class="ext-chip ext-core">.jsp</span>
+      </div>
+      <div style="margin-bottom:6px;">
+        <div class="d-label" style="margin-bottom:3px;">Approved Images Register (Allowed)</div>
+        <span class="ext-chip ext-asset">.avif</span> <span class="ext-chip ext-asset">.bmp</span> <span class="ext-chip ext-asset">.gif</span> <span class="ext-chip ext-asset">.ico</span> <span class="ext-chip ext-asset">.jpeg</span> <span class="ext-chip ext-asset">.jpg</span> <span class="ext-chip ext-asset">.png</span> <span class="ext-chip ext-asset">.svg</span> <span class="ext-chip ext-asset">.webp</span>
+      </div>
+      <div style="margin-top:8px;">
+        <div class="d-label" style="margin-bottom:3px;">Observed Root Extensions</div>
+        <span class="ext-obs">.xml: <strong>3</strong></span> <span class="ext-obs">.jsp: <strong>2</strong></span> <span class="ext-obs">.jar: <strong>2</strong></span> <span class="ext-obs">.html: <strong>1</strong></span> <span class="ext-obs">.jsp_26_backup: <strong>1</strong></span> <span class="ext-obs">.old: <strong>1</strong></span> <span class="ext-obs">.properties: <strong>1</strong></span> <span class="ext-obs">.p12: <strong>1</strong></span> <span class="ext-obs">.css: <strong>1</strong></span> <span class="ext-obs">.svg: <strong>1</strong></span> <span class="ext-obs">.png: <strong>1</strong></span> <span class="ext-obs">.js: <strong>1</strong></span> <span class="ext-obs">.txt: <strong>1</strong></span> <span class="ext-obs">.pdf: <strong>1</strong></span> <span class="ext-obs">.jrxml: <strong>1</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Scorecard -->
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2>Security Check Scorecard</h2>
+        <p class="section-sub">Each security area is marked <strong>PASS</strong>, <strong>FAIL</strong>, or <strong>NEEDS REVIEW</strong> with a simple score out of 100.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Score</th>
+            <th>Findings (C/H/M/L)</th>
+            <th>YSP Reference</th>
+            <th class="center">Suppressed</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td>
+            <div class="cat-name">Allowed File Types in Public Folders</div>
+            <div class="cat-desc">Checks that public folders ONLY contain approved web files (.html, .js, .css, .jsp) and approved images. Anything else (PDF, TXT, ZIP, XML, etc.) is flagged.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:51%;background:#DC2626"></div></div>
+              <span class="mini-num">51</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">1C</span><span class="mb mb-h" title="High">2H</span><span class="mb mb-m" title="Medium">0M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Ch. 5</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Backup, Date-Named &amp; Extra Files</div>
+            <div class="cat-desc">Looks for backup copies (.bak, .old, _backup, ~, .tmp), files with dates in the name, copy/final words, and unwanted files inside WEB-INF/META-INF.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:70%;background:#D97706"></div></div>
+              <span class="mini-num">70</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">1C</span><span class="mb mb-h" title="High">0H</span><span class="mb mb-m" title="Medium">1M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Sec. 3.2, 4.4–4.5</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Passwords &amp; API Keys in Our Files</div>
+            <div class="cat-desc">Checks our settings files and web pages for plain-text passwords, API keys, tokens, and login details.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:50%;background:#DC2626"></div></div>
+              <span class="mini-num">50</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">2C</span><span class="mb mb-h" title="High">0H</span><span class="mb mb-m" title="Medium">0M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Ch. 7 &amp; Ch. 8</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">32-Character Hidden/Hex Values</div>
+            <div class="cat-desc">Checks if 32-character hex codes are really just plain passwords, reused in more than one place, or waiting for IT/KMU confirmation.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:69%;background:#EA580C"></div></div>
+              <span class="mini-num">69</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">1C</span><span class="mb mb-h" title="High">1H</span><span class="mb mb-m" title="Medium">0M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Sec. 7.3 &amp; Ch. 8</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Private Keys &amp; Certificates</div>
+            <div class="cat-desc">Makes sure private keys are stored only in approved .p12 or .jceks keystores inside safe folders — never .key/.der/.pem private keys or public folders.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:98%;background:#059669"></div></div>
+              <span class="mini-num">98</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">0C</span><span class="mb mb-h" title="High">0H</span><span class="mb mb-m" title="Medium">1M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Ch. 9</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">PDF &amp; Report Files (JRXML/Jasper)</div>
+            <div class="cat-desc">Makes sure PDF files, .jrxml/.jasper report files, and jrxml folders are not kept in public folders where anyone can download them.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:76%;background:#D97706"></div></div>
+              <span class="mini-num">76</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">0C</span><span class="mb mb-h" title="High">2H</span><span class="mb mb-m" title="Medium">0M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Ch. 10</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Risky Settings (Red Flags)</div>
+            <div class="cat-desc">Looks for unsafe Production settings like DEBUG logs, SQL logs, turned-off SSL checks, open admin pages (*), wildcard CORS, test users, or very long logins.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:96%;background:#059669"></div></div>
+              <span class="mini-num">96</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">0C</span><span class="mb mb-h" title="High">0H</span><span class="mb mb-m" title="Medium">2M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Ch. 6, Table 6-1</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Browser Files Safety (JSP/JS/HTML/SVG)</div>
+            <div class="cat-desc">Checks for test/debug pages, comments with passwords in HTML/JSP, internal IP addresses, console logs showing tokens, renamed CSV files, and scripts inside SVG images.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:78%;background:#D97706"></div></div>
+              <span class="mini-num">78</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">0C</span><span class="mb mb-h" title="High">2H</span><span class="mb mb-m" title="Medium">2M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Sec. 5.4–5.5</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Upload &amp; Temp Folder Locations</div>
+            <div class="cat-desc">Checks that uploads, reports, logs, and temporary files are NOT saved inside public webapps folders.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:88%;background:#16A34A"></div></div>
+              <span class="mini-num">88</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">0C</span><span class="mb mb-h" title="High">1H</span><span class="mb mb-m" title="Medium">0M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Ch. 11</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Package Safety, Hidden Files &amp; Links</div>
+            <div class="cat-desc">Checks SHA-256 checksums against the Delivery list, blocks unsafe ZIP paths and shortcut links, and flags hidden files like .git or .env.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">PASS</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:100%;background:#059669"></div></div>
+              <span class="mini-num">100</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">0C</span><span class="mb mb-h" title="High">0H</span><span class="mb mb-m" title="Medium">0M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Sec. 4.3 &amp; 4.5</td>
+          <td class="center muted">-</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Third-Party JAR Files (Read-Only)</div>
+            <div class="cat-desc">Looks inside vendor/library JAR files that our team cannot edit directly. Anything sensitive here is marked &#x27;Needs Review&#x27; instead of auto-blocking.</div>
+          </td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td class="score-cell">
+            <div class="mini-score-wrap">
+              <div class="mini-track"><div class="mini-fill" style="width:98%;background:#059669"></div></div>
+              <span class="mini-num">98</span>
+            </div>
+          </td>
+          <td class="nowrap"><span class="mb mb-c" title="Critical">0C</span><span class="mb mb-h" title="High">0H</span><span class="mb mb-m" title="Medium">1M</span><span class="mb mb-l" title="Low">0L</span></td>
+          <td class="muted nowrap">YSP Ch. 7 &amp; Policy</td>
+          <td class="center muted">-</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Detailed Findings Explorer -->
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2>All Issues Found</h2>
+        <p class="section-sub">Click any row to see what it means and how to fix it. Real passwords and secret keys are <strong>never</strong> shown in this report.</p>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <button type="button" class="tab-btn active" data-tab="ACTIVE" onclick="setTab('ACTIVE', this)">All Active (20)</button>
+      <button type="button" class="tab-btn" data-tab="EDITABLE" onclick="setTab('EDITABLE', this)">Our Files (19)</button>
+      <button type="button" class="tab-btn" data-tab="THIRD_PARTY" onclick="setTab('THIRD_PARTY', this)">Third-Party JARs (1)</button>
+      <button type="button" class="tab-btn" data-tab="FAIL" onclick="setTab('FAIL', this)">Blocking FAIL (12)</button>
+      <button type="button" class="tab-btn" data-tab="REVIEW" onclick="setTab('REVIEW', this)">Needs Review (8)</button>
+      <button type="button" class="tab-btn" data-tab="SUPPRESSED" onclick="setTab('SUPPRESSED', this)">Approved Exceptions (0)</button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" class="filter-input" id="fSearch" placeholder="Search path, rule ID, parameter, or title..." oninput="applyFindingFilters()">
+      <select class="filter-select" id="fCat" onchange="applyFindingFilters()">
+        <option value="ALL">All Categories</option><option value="ext_allowlist">Allowed File Types in Public Folders</option><option value="backup_files">Backup, Date-Named &amp; Extra Files</option><option value="secrets">Passwords &amp; API Keys in Our Files</option><option value="hex32">32-Character Hidden/Hex Values</option><option value="keys">Private Keys &amp; Certificates</option><option value="reports_pdf">PDF &amp; Report Files (JRXML/Jasper)</option><option value="config_redflags">Risky Settings (Red Flags)</option><option value="client_side">Browser Files Safety (JSP/JS/HTML/SVG)</option><option value="runtime_paths">Upload &amp; Temp Folder Locations</option><option value="integrity">Package Safety, Hidden Files &amp; Links</option><option value="third_party_jar">Third-Party JAR Files (Read-Only)</option>
+      </select>
+      <select class="filter-select" id="fSev" onchange="applyFindingFilters()">
+        <option value="ALL">All Severities</option>
+        <option value="CRITICAL">Critical</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+        <option value="INFO">Info</option>
+      </select>
+      <span class="muted" id="fCountLabel"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="findingsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Finding &amp; File Path</th>
+            <th>Ownership / Scope</th>
+            <th>Rule ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="CRITICAL"
+            data-category="backup_files"
+            data-editable="true"
+            data-search="f-0003 bak-strong backup or temporary file found: &#x27;login.jsp_26_backup&#x27; login.jsp_26_backup backup_files critical fail  this file name looks like a backup or temporary copy (&#x27;login.jsp_26_backup&#x27;)."
+            onclick="toggleFindingDetail('F-0003')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0003">&#9656;</span>F-0003</td>
+          <td class="nowrap"><span class="sev sev-critical">CRITICAL</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Backup or temporary file found: &#x27;login.jsp_26_backup&#x27;</div>
+            <div class="f-path mono">login.jsp_26_backup</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">BAK-STRONG</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0003" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">This file name looks like a backup or temporary copy (&#x27;login.jsp_26_backup&#x27;). Because it is in a public folder, anyone with a browser can download it and read your code, SQL, or passwords (YSP Sec. 3.2).</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">This file name looks like a backup or temporary copy (&#x27;login.jsp_26_backup&#x27;).</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Delete this backup/temporary file from the package. Keep old versions in Git/version control only.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Sec. 3.2, 4.4, 4.5 &amp; Table 17-1</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #3, #23</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9</span> <span class="comp-tag">OWASP: ASVS V12.5.1 / WSTG-CONF-04</span> <span class="comp-tag">CWE: CWE-530, CWE-552</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="CRITICAL"
+            data-category="hex32"
+            data-editable="true"
+            data-search="f-0006 sec-hex32-plaintext sensitive parameter &#x27;password&#x27; populated meta-inf/context.xml hex32 critical fail password password=****[redacted: len=32, hex32, printable=16/16, likely_hex_plaintext, fp=350e1acc38]"
+            onclick="toggleFindingDetail('F-0006')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0006">&#9656;</span>F-0006</td>
+          <td class="nowrap"><span class="sev sev-critical">CRITICAL</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Sensitive parameter &#x27;password&#x27; populated</div>
+            <div class="f-path mono">META-INF/context.xml:2</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">SEC-HEX32-PLAINTEXT</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0006" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">32-char hex value decodes to 16/16 printable ASCII bytes — likely hex-encoded CLEAR-TEXT password, NOT encryption (YSP Sec. 7.3)!</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">password=****[REDACTED: len=32, hex32, printable=16/16, LIKELY_HEX_PLAINTEXT, fp=350e1acc38]</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Stop deployment. Verify with IT/KMU whether this 32-hex value was provisioned by IT/KMU using the approved encryption mechanism. If supplied by Delivery, reject package and inform Nelby Joseph.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 7, Ch. 8 &amp; Sec. 7.4</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    <div><span class="d-label-inline">Parameter:</span> <code>password</code></div>
+                    <div><span class="d-label-inline">Checklist Items:</span> #7, #8, #9, #10, #15, #16, #17, #18, #19</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 6.5.4, 8.6.2</span> <span class="comp-tag">ISO 27001:2022: A.5.3, A.8.24, A.8.31</span> <span class="comp-tag">OWASP: ASVS V6.4.1</span> <span class="comp-tag">CWE: CWE-321, CWE-798</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="CRITICAL"
+            data-category="secrets"
+            data-editable="true"
+            data-search="f-0008 sec-cleartext sensitive parameter &#x27;jwt.secret&#x27; populated web-inf/classes/application.properties secrets critical fail jwt.secret jwt.secret=****[redacted: len=28, fp=9c380baf02]"
+            onclick="toggleFindingDetail('F-0008')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0008">&#9656;</span>F-0008</td>
+          <td class="nowrap"><span class="sev sev-critical">CRITICAL</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Sensitive parameter &#x27;jwt.secret&#x27; populated</div>
+            <div class="f-path mono">WEB-INF/classes/application.properties:5</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">SEC-CLEARTEXT</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0008" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Possible clear-text sensitive credential/secret detected in configuration or code. Must be removed from Delivery package and provisioned via IT/KMU.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">jwt.secret=****[REDACTED: len=28, fp=9c380baf02]</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Stop deployment. Delivery Team must supply a blank template only. Report to Nelby Joseph and have IT/KMU provision &amp; rotate the production credential.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 7, Ch. 8</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    <div><span class="d-label-inline">Parameter:</span> <code>jwt.secret</code></div>
+                    <div><span class="d-label-inline">Checklist Items:</span> #7, #8, #9, #16, #17, #18, #19</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 8.6.2, 8.3.2, 6.5.4</span> <span class="comp-tag">ISO 27001:2022: A.5.17, A.8.24, A.5.3</span> <span class="comp-tag">OWASP: ASVS V2.10.4, V6.4.1</span> <span class="comp-tag">CWE: CWE-798, CWE-260</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="CRITICAL"
+            data-category="secrets"
+            data-editable="true"
+            data-search="f-0015 sec-cleartext sensitive parameter &#x27;partner.client.secret&#x27; populated web-inf/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/service.properties secrets critical fail partner.client.secret partner.client.secret=****[redacted: len=23, fp=1fddf4ae54]"
+            onclick="toggleFindingDetail('F-0015')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0015">&#9656;</span>F-0015</td>
+          <td class="nowrap"><span class="sev sev-critical">CRITICAL</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Sensitive parameter &#x27;partner.client.secret&#x27; populated</div>
+            <div class="f-path mono">WEB-INF/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/service.properties:1</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">First-Party JAR (Editable)</span></td>
+          <td class="nowrap muted mono">SEC-CLEARTEXT</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0015" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Possible clear-text sensitive credential/secret detected in configuration or code. Must be removed from Delivery package and provisioned via IT/KMU.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">partner.client.secret=****[REDACTED: len=23, fp=1fddf4ae54]</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Stop deployment. Delivery Team must supply a blank template only. Report to Nelby Joseph and have IT/KMU provision &amp; rotate the production credential.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 7, Ch. 8</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    <div><span class="d-label-inline">Parameter:</span> <code>partner.client.secret</code></div>
+                    <div><span class="d-label-inline">Checklist Items:</span> #7, #8, #9, #16, #17, #18, #19</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 8.6.2, 8.3.2, 6.5.4</span> <span class="comp-tag">ISO 27001:2022: A.5.17, A.8.24, A.5.3</span> <span class="comp-tag">OWASP: ASVS V2.10.4, V6.4.1</span> <span class="comp-tag">CWE: CWE-798, CWE-260</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="CRITICAL"
+            data-category="ext_allowlist"
+            data-editable="true"
+            data-search="f-0005 pub-config-forbidden unapproved file extension in public folder: &#x27;web.xml&#x27; web.xml ext_allowlist critical fail  extension=&#x27;.xml&#x27;, size=55 bytes, location=public"
+            onclick="toggleFindingDetail('F-0005')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0005">&#9656;</span>F-0005</td>
+          <td class="nowrap"><span class="sev sev-critical">CRITICAL</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Unapproved file extension in public folder: &#x27;web.xml&#x27;</div>
+            <div class="f-path mono">web.xml</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">PUB-CONFIG-FORBIDDEN</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0005" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Extension &#x27;.xml&#x27; is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">Extension=&#x27;.xml&#x27;, size=55 bytes, location=PUBLIC</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Table 3-1, 4-1 &amp; Ch. 5</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #4, #6, #15, #23</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9</span> <span class="comp-tag">OWASP: ASVS V12.5.1 / WSTG-CONF-03, CONF-04</span> <span class="comp-tag">CWE: CWE-530, CWE-552</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="HIGH"
+            data-category="client_side"
+            data-editable="true"
+            data-search="f-0016 client-svg-active active script/event handler detected inside svg image images/badge.svg client_side high fail  svg contains &lt;script&gt;, javascript:, &lt;foreignobject&gt;, or inline event handler"
+            onclick="toggleFindingDetail('F-0016')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0016">&#9656;</span>F-0016</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Active script/event handler detected inside SVG image</div>
+            <div class="f-path mono">images/badge.svg:1</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">CLIENT-SVG-ACTIVE</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0016" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">SVG files can execute embedded JavaScript in browsers (XSS risk). Per YSP Sec. 5.5, SVGs must be purely static non-scriptable assets.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">SVG contains &lt;script&gt;, javascript:, &lt;foreignObject&gt;, or inline event handler</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Sanitize the SVG to remove active scripts/event handlers or replace with a raster image format (.png/.webp).</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Sec. 5.5</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #4, #5</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 6.5.6</span> <span class="comp-tag">ISO 27001:2022: A.8.28</span> <span class="comp-tag">OWASP: ASVS V2.10.4, V14.3</span> <span class="comp-tag">CWE: CWE-540, CWE-615</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="HIGH"
+            data-category="ext_allowlist"
+            data-editable="true"
+            data-search="f-0002 pub-ext-not-whitelisted unapproved file extension in public folder: &#x27;login.jsp_26_backup&#x27; login.jsp_26_backup ext_allowlist high fail  extension=&#x27;.jsp_26_backup&#x27;, size=59 bytes, location=public"
+            onclick="toggleFindingDetail('F-0002')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0002">&#9656;</span>F-0002</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Unapproved file extension in public folder: &#x27;login.jsp_26_backup&#x27;</div>
+            <div class="f-path mono">login.jsp_26_backup</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">PUB-EXT-NOT-WHITELISTED</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0002" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Extension &#x27;.jsp_26_backup&#x27; is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">Extension=&#x27;.jsp_26_backup&#x27;, size=59 bytes, location=PUBLIC</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 5 (Allow-List)</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #2, #4, #5</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9</span> <span class="comp-tag">OWASP: ASVS V12.5.1 / WSTG-CONF-03, CONF-04</span> <span class="comp-tag">CWE: CWE-530, CWE-552</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="HIGH"
+            data-category="ext_allowlist"
+            data-editable="true"
+            data-search="f-0018 pub-ext-not-whitelisted unapproved file extension in public folder: &#x27;release-notes.txt&#x27; notes/release-notes.txt ext_allowlist high fail  extension=&#x27;.txt&#x27;, size=49 bytes, location=public"
+            onclick="toggleFindingDetail('F-0018')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0018">&#9656;</span>F-0018</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Unapproved file extension in public folder: &#x27;release-notes.txt&#x27;</div>
+            <div class="f-path mono">notes/release-notes.txt</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">PUB-EXT-NOT-WHITELISTED</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0018" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Extension &#x27;.txt&#x27; is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">Extension=&#x27;.txt&#x27;, size=49 bytes, location=PUBLIC</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 5 (Allow-List)</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #2, #4, #5</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9</span> <span class="comp-tag">OWASP: ASVS V12.5.1 / WSTG-CONF-03, CONF-04</span> <span class="comp-tag">CWE: CWE-530, CWE-552</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="HIGH"
+            data-category="reports_pdf"
+            data-editable="true"
+            data-search="f-0019 pub-pdf-forbidden unapproved file extension in public folder: &#x27;customer_statement.pdf&#x27; reports/customer_statement.pdf reports_pdf high fail  extension=&#x27;.pdf&#x27;, size=32 bytes, location=public"
+            onclick="toggleFindingDetail('F-0019')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0019">&#9656;</span>F-0019</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Unapproved file extension in public folder: &#x27;customer_statement.pdf&#x27;</div>
+            <div class="f-path mono">reports/customer_statement.pdf</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">PUB-PDF-FORBIDDEN</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0019" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Extension &#x27;.pdf&#x27; is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">Extension=&#x27;.pdf&#x27;, size=32 bytes, location=PUBLIC</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 5 &amp; Sec. 10.2</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #4, #14, #23</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9, A.8.28</span> <span class="comp-tag">OWASP: ASVS V12.4.1, V12.5.1</span> <span class="comp-tag">CWE: CWE-552, CWE-200</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="HIGH"
+            data-category="reports_pdf"
+            data-editable="true"
+            data-search="f-0020 pub-jrxml-forbidden unapproved file extension in public folder: &#x27;daily_tx.jrxml&#x27; reports/daily_tx.jrxml reports_pdf high fail  extension=&#x27;.jrxml&#x27;, size=90 bytes, location=public"
+            onclick="toggleFindingDetail('F-0020')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0020">&#9656;</span>F-0020</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Unapproved file extension in public folder: &#x27;daily_tx.jrxml&#x27;</div>
+            <div class="f-path mono">reports/daily_tx.jrxml</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">PUB-JRXML-FORBIDDEN</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0020" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Extension &#x27;.jrxml&#x27; is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">Extension=&#x27;.jrxml&#x27;, size=90 bytes, location=PUBLIC</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 5 &amp; Sec. 10.1</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #4, #13, #23</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9, A.8.28</span> <span class="comp-tag">OWASP: ASVS V12.4.1, V12.5.1</span> <span class="comp-tag">CWE: CWE-552, CWE-200</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="HIGH"
+            data-category="runtime_paths"
+            data-editable="true"
+            data-search="f-0012 run-public-storage runtime file/log/upload path points inside public webapps directory web-inf/classes/application.properties runtime_paths high fail  upload.dir=/app/tomcat/customerone/webapps/customerone/uploads"
+            onclick="toggleFindingDetail('F-0012')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0012">&#9656;</span>F-0012</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Runtime file/log/upload path points inside public webapps directory</div>
+            <div class="f-path mono">WEB-INF/classes/application.properties:9</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">RUN-PUBLIC-STORAGE</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0012" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Files written into public webapps folders at runtime (uploads, exports, PDFs, temp files, logs) may become downloadable over HTTP/HTTPS.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">upload.dir=/app/tomcat/customerone/webapps/customerone/uploads</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Relocate upload, export, report, temp, and log directories to secure storage outside webapps (e.g., /app/&lt;app&gt;/secure/).</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 10 &amp; Ch. 11</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #20, #21</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9, A.8.28</span> <span class="comp-tag">OWASP: ASVS V12.4.1</span> <span class="comp-tag">CWE: CWE-552</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="FAIL"
+            data-severity="MEDIUM"
+            data-category="backup_files"
+            data-editable="true"
+            data-search="f-0007 bak-strong backup or temporary file found: &#x27;web.xml.old&#x27; web-inf/web.xml.old backup_files medium fail  this file name looks like a backup or temporary copy (&#x27;web.xml.old&#x27;)."
+            onclick="toggleFindingDetail('F-0007')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0007">&#9656;</span>F-0007</td>
+          <td class="nowrap"><span class="sev sev-medium">MEDIUM</span></td>
+          <td class="nowrap"><span class="pill pill-fail">FAIL</span></td>
+          <td>
+            <div class="f-title">Backup or temporary file found: &#x27;web.xml.old&#x27;</div>
+            <div class="f-path mono">WEB-INF/web.xml.old</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">BAK-STRONG</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0007" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">This file name looks like a backup or temporary copy (&#x27;web.xml.old&#x27;). Even inside a protected folder (protected), old backup or temporary files should never be deployed (YSP Table 17-1).</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">This file name looks like a backup or temporary copy (&#x27;web.xml.old&#x27;).</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Delete this backup/temporary file from the package. Keep old versions in Git/version control only.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Sec. 3.2, 4.4, 4.5 &amp; Table 17-1</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #3, #23</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2</span> <span class="comp-tag">ISO 27001:2022: A.8.9</span> <span class="comp-tag">OWASP: ASVS V12.5.1 / WSTG-CONF-04</span> <span class="comp-tag">CWE: CWE-530, CWE-552</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="HIGH"
+            data-category="client_side"
+            data-editable="true"
+            data-search="f-0004 client-test-page possible test/diagnostic page in public folder: &#x27;test.jsp&#x27; test.jsp client_side high needs_review  filename matches diagnostic/test pattern: test.jsp"
+            onclick="toggleFindingDetail('F-0004')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0004">&#9656;</span>F-0004</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Possible test/diagnostic page in public folder: &#x27;test.jsp&#x27;</div>
+            <div class="f-path mono">test.jsp</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">CLIENT-TEST-PAGE</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0004" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Test, debug, info, or snoop pages can disclose environment variables, session data, or internal logic (YSP Table 3-3 &amp; 5-2).</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">Filename matches diagnostic/test pattern: test.jsp</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Remove test/diagnostic pages from production builds, or confirm approved business purpose with Deployment Team Lead.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Table 3-3 &amp; Table 5-2</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #1, #4</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 6.5.6</span> <span class="comp-tag">ISO 27001:2022: A.8.28</span> <span class="comp-tag">OWASP: ASVS V2.10.4, V14.3</span> <span class="comp-tag">CWE: CWE-540, CWE-615</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="HIGH"
+            data-category="hex32"
+            data-editable="true"
+            data-search="f-0009 sec-hex32-verify sensitive parameter &#x27;api.secret&#x27; populated web-inf/classes/application.properties hex32 high needs_review api.secret api.secret=****[redacted: len=32, hex32, printable=5/16, fp=b44f3ae692]"
+            onclick="toggleFindingDetail('F-0009')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0009">&#9656;</span>F-0009</td>
+          <td class="nowrap"><span class="sev sev-high">HIGH</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Sensitive parameter &#x27;api.secret&#x27; populated</div>
+            <div class="f-path mono">WEB-INF/classes/application.properties:6</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">SEC-HEX32-VERIFY</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0009" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">32-char hex value present (printable=5/16). Format alone does not prove encryption. Verify approved mechanism and confirm provisioned by IT/KMU, NOT Delivery Team (YSP Ch. 7 &amp; 8).</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">api.secret=****[REDACTED: len=32, hex32, printable=5/16, fp=b44f3ae692]</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Stop deployment. Verify with IT/KMU whether this 32-hex value was provisioned by IT/KMU using the approved encryption mechanism. If supplied by Delivery, reject package and inform Nelby Joseph.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 7, Ch. 8</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    <div><span class="d-label-inline">Parameter:</span> <code>api.secret</code></div>
+                    <div><span class="d-label-inline">Checklist Items:</span> #7, #8, #9, #10, #16, #17, #18, #19</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 6.5.4, 8.6.2</span> <span class="comp-tag">ISO 27001:2022: A.5.3, A.8.24, A.8.31</span> <span class="comp-tag">OWASP: ASVS V6.4.1</span> <span class="comp-tag">CWE: CWE-321, CWE-798</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="MEDIUM"
+            data-category="client_side"
+            data-editable="true"
+            data-search="f-0017 client-console-sensitive browser console log mentions a sensitive word (please check) js/app.js client_side medium needs_review  console.log(sessiontoken);"
+            onclick="toggleFindingDetail('F-0017')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0017">&#9656;</span>F-0017</td>
+          <td class="nowrap"><span class="sev sev-medium">MEDIUM</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Browser console log mentions a sensitive word (please check)</div>
+            <div class="f-path mono">js/app.js:2</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">CLIENT-CONSOLE-SENSITIVE</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0017" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">A console.log/debug/error line mentions a word like token, password, secret, or API key. Sometimes this is just a harmless error message (like &#x27;Invalid password&#x27;), and sometimes it prints a real secret variable.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">console.log(sessionToken);</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Check the line: if it prints a real variable/value, remove it before deploying. If it is just a plain message string, mark as reviewed.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Table 5-2</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #4, #8</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 6.5.6</span> <span class="comp-tag">ISO 27001:2022: A.8.28</span> <span class="comp-tag">OWASP: ASVS V2.10.4, V14.3</span> <span class="comp-tag">CWE: CWE-540, CWE-615</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="MEDIUM"
+            data-category="client_side"
+            data-editable="true"
+            data-search="f-0001 client-html-comment potentially sensitive html comment in client-side page (keyword: &#x27;todo&#x27;) login.jsp client_side medium needs_review  html comment containing keyword &#x27;todo&#x27; (body redacted for safety, len=39)"
+            onclick="toggleFindingDetail('F-0001')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0001">&#9656;</span>F-0001</td>
+          <td class="nowrap"><span class="sev sev-medium">MEDIUM</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Potentially sensitive HTML comment in client-side page (keyword: &#x27;TODO&#x27;)</div>
+            <div class="f-path mono">login.jsp:2</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-pub">Public Folder</span></td>
+          <td class="nowrap muted mono">CLIENT-HTML-COMMENT</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0001" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">HTML comments (&lt;!-- --&gt;) in JSP/HTML are sent to every browser visitor (unlike JSP comments &lt;%-- --%&gt; which are stripped server-side).</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">HTML comment containing keyword &#x27;TODO&#x27; (body redacted for safety, len=39)</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Remove the comment or convert sensitive JSP comments to server-side &lt;%-- ... --%&gt;.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Table 3-3 &amp; Table 5-2</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #4, #7</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 6.5.6</span> <span class="comp-tag">ISO 27001:2022: A.8.28</span> <span class="comp-tag">OWASP: ASVS V2.10.4, V14.3</span> <span class="comp-tag">CWE: CWE-540, CWE-615</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="MEDIUM"
+            data-category="config_redflags"
+            data-editable="true"
+            data-search="f-0010 cfg-debug-log verbose debug/trace logging enabled web-inf/classes/application.properties config_redflags medium needs_review  logging.level.root=debug"
+            onclick="toggleFindingDetail('F-0010')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0010">&#9656;</span>F-0010</td>
+          <td class="nowrap"><span class="sev sev-medium">MEDIUM</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Verbose DEBUG/TRACE logging enabled</div>
+            <div class="f-path mono">WEB-INF/classes/application.properties:7</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">CFG-DEBUG-LOG</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0010" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Production configuration red flag detected (YSP Table 6-1): Verbose DEBUG/TRACE logging enabled.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">logging.level.root=DEBUG</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Set production logging level to INFO or WARN to prevent secrets, PAN fragments, or SQL from leaking to logs.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 6, Table 6-1</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #6</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2, 6.5.1, 6.5.6</span> <span class="comp-tag">ISO 27001:2022: A.8.9, A.8.32, A.8.33</span> <span class="comp-tag">OWASP: ASVS V14.1</span> <span class="comp-tag">CWE: CWE-16, CWE-489</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="MEDIUM"
+            data-category="config_redflags"
+            data-editable="true"
+            data-search="f-0011 cfg-cors-wildcard permissive wildcard cors origin configured web-inf/classes/application.properties config_redflags medium needs_review  allowedorigins=*"
+            onclick="toggleFindingDetail('F-0011')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0011">&#9656;</span>F-0011</td>
+          <td class="nowrap"><span class="sev sev-medium">MEDIUM</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Permissive wildcard CORS origin configured</div>
+            <div class="f-path mono">WEB-INF/classes/application.properties:8</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">CFG-CORS-WILDCARD</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0011" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Production configuration red flag detected (YSP Table 6-1): Permissive wildcard CORS origin configured.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">allowedOrigins=*</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Restrict CORS allowed origins to explicit trusted production domains.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 6, Table 6-1</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #6</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 2.2, 6.5.1, 6.5.6</span> <span class="comp-tag">ISO 27001:2022: A.8.9, A.8.32, A.8.33</span> <span class="comp-tag">OWASP: ASVS V14.1</span> <span class="comp-tag">CWE: CWE-16, CWE-489</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="MEDIUM"
+            data-category="keys"
+            data-editable="true"
+            data-search="f-0013 key-keystore-verify keystore &#x27;app.p12&#x27; requires it/kmu custody &amp; content verification web-inf/keystore/app.p12 keys medium needs_review  approved keystore format (.p12) at web-inf/keystore/app.p12"
+            onclick="toggleFindingDetail('F-0013')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0013">&#9656;</span>F-0013</td>
+          <td class="nowrap"><span class="sev sev-medium">MEDIUM</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Keystore &#x27;app.p12&#x27; requires IT/KMU custody &amp; content verification</div>
+            <div class="f-path mono">WEB-INF/keystore/app.p12</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-ed">Protected (WEB-INF/META-INF)</span></td>
+          <td class="nowrap muted mono">KEY-KEYSTORE-VERIFY</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0013" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Approved keystore format detected. Its internal contents are password-protected (not scanned). Confirm provisioned by IT/KMU (NOT Delivery Team) and filesystem permissions are 600/640.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">Approved keystore format (.p12) at WEB-INF/keystore/app.p12</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Verify with keytool -list -v (prompted password), confirm IT/KMU provenance, and verify secure location outside webapps.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 9, Sec. 9.3–9.4</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Your Team (Editable)</strong></div>
+                    
+                    <div><span class="d-label-inline">Checklist Items:</span> #11, #12, #17, #18, #22</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 3.6, 3.7</span> <span class="comp-tag">ISO 27001:2022: A.8.24</span> <span class="comp-tag">OWASP: ASVS V6.4.2</span> <span class="comp-tag">CWE: CWE-321, CWE-522</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="finding-row"
+            data-status="NEEDS_REVIEW"
+            data-severity="MEDIUM"
+            data-category="third_party_jar"
+            data-editable="false"
+            data-search="f-0014 jar-sec-cleartext sensitive parameter &#x27;sample.api.password&#x27; populated (third-party jar) web-inf/lib/vendor-framework-3.1.jar!/org/example/defaults.properties third_party_jar medium needs_review sample.api.password sample.api.password=****[redacted: len=21, fp=0a77f3a545]"
+            onclick="toggleFindingDetail('F-0014')">
+          <td class="nowrap mono id-cell"><span class="chev" id="chev-F-0014">&#9656;</span>F-0014</td>
+          <td class="nowrap"><span class="sev sev-medium">MEDIUM</span></td>
+          <td class="nowrap"><span class="pill pill-review">NEEDS REVIEW</span></td>
+          <td>
+            <div class="f-title">Sensitive parameter &#x27;sample.api.password&#x27; populated (third-party JAR)</div>
+            <div class="f-path mono">WEB-INF/lib/vendor-framework-3.1.jar!/org/example/defaults.properties:1</div>
+          </td>
+          <td class="nowrap"><span class="scope-pill scope-tp">Third-Party JAR (Read-Only)</span></td>
+          <td class="nowrap muted mono">JAR-SEC-CLEARTEXT</td>
+        </tr>
+        <tr class="finding-detail-row" id="detail-F-0014" style="display:none;">
+          <td colspan="6">
+            <div class="detail-panel">
+              <div class="detail-grid">
+                <div>
+                  <div class="d-label">Description</div>
+                  <p class="d-text">Possible hard-coded credential inside a third-party JAR property/config file (cannot modify directly). Verify whether it is a benign default/example/test value or escalate to vendor/CISO.</p>
+                  <div class="d-label">Redacted Evidence (Secrets Never Displayed)</div>
+                  <pre class="d-code">sample.api.password=****[REDACTED: len=21, fp=0a77f3a545]</pre>
+                  
+                </div>
+                <div>
+                  <div class="d-label">Recommended Remediation</div>
+                  <p class="d-text">Third-party JAR cannot be edited directly. Confirm with Delivery/vendor whether this value is a benign default/placeholder. Document decision or apply approved exception.</p>
+                  <div class="d-meta-row">
+                    <div><span class="d-label-inline">YSP Reference:</span> <strong>YSP Ch. 7, Ch. 8</strong></div>
+                    <div><span class="d-label-inline">Ownership:</span> <strong>Third-Party JAR (Cannot Edit Directly)</strong></div>
+                    <div><span class="d-label-inline">Parameter:</span> <code>sample.api.password</code></div>
+                    <div><span class="d-label-inline">Checklist Items:</span> #7, #8, #9, #16, #17, #18, #19</div>
+                  </div>
+                  <div class="comp-wrap"><span class="comp-tag">PCI DSS v4.0.1: 6.3.2, 8.6.2</span> <span class="comp-tag">ISO 27001:2022: A.8.24, A.8.28</span> <span class="comp-tag">OWASP: ASVS V14.2</span> <span class="comp-tag">CWE: CWE-798, CWE-1395</span></div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+      <div id="noFilterMatch" class="empty-state" style="display:none;">No findings match the current filter selection.</div>
+    </div>
+  </section>
+
+  
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Configuration Baseline Diff (Secrets Redacted)</h2>
+              <p class="section-sub">Line-by-line comparison against production baseline (YSP Sec. 6.6). Any undeclared change requires review.</p>
+            </div>
+          </div>
+          
+            <details class="sub-details">
+              <summary class="sub-summary">
+                <span class="mono">WEB-INF/classes/application.properties</span>
+                <span class="diff-stats"><span class="diff-s-add">+5</span> <span class="diff-s-del">-3</span></span>
+              </summary>
+              <div class="diff-body"><div class="diff-hdr">--- baseline/WEB-INF/classes/application.properties</div><div class="diff-hdr">+++ package/WEB-INF/classes/application.properties</div><div class="diff-hdr">@@ -3,5 +3,7 @@</div><div class=""> mail.password=</div><div class=""> proxy.password=${IT_KMU_PROXY_PASS}</div><div class="diff-del">-logging.level.root=INFO</div><div class="diff-del">-allowedOrigins=https://bank.example.com</div><div class="diff-del">-upload.dir=/app/customerone/secure/uploads</div><div class="diff-add">+jwt.secret=****[REDACTED: len=28]</div><div class="diff-add">+api.secret=****[REDACTED: len=32, hex32, printable=5/16]</div><div class="diff-add">+logging.level.root=DEBUG</div><div class="diff-add">+allowedOrigins=*</div><div class="diff-add">+upload.dir=/app/tomcat/customerone/webapps/customerone/uploads</div></div>
+            </details>
+        </section>
+
+  <!-- Scanned vs Not Scanned Transparency Section -->
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2>What Was Scanned vs. What Was Not Scanned</h2>
+        <p class="section-sub">A clear, honest list showing exactly what this tool checked automatically and what still needs a quick human check.</p>
+      </div>
+    </div>
+    <div class="scan-grid">
+      <div class="scan-box">
+        <h3>&#10003; What WAS Scanned</h3>
+        <ul class="scan-list">
+          <li><strong>16</strong> root text/config/web/script/certificate files fully content-scanned.</li>
+          <li><strong>12</strong> public folder files checked against the strict extension whitelist (7 allowed, 5 flagged).</li>
+          <li><strong>7</strong> protected files under <code>WEB-INF/</code> and <code>META-INF/</code> checked for backups, keys, credentials, and red flags.</li>
+          <li><strong>0</strong> archive(s) and <strong>2</strong> JAR(s) (1 first-party, 1 third-party) inspected safely in-memory (no disk extraction).</li>
+          <li><strong>6</strong> JAR entries screened; <strong>2</strong> nested config/text entries scanned inside archives/JARs.</li>
+          <li><strong>All 21</strong> discovered files hashed (SHA-256) and recorded in the collapsible Hashes dropdown below.</li>
+          <li><strong>32-hex analysis:</strong> Printable ASCII decode test + cross-file reuse correlation using non-reversible fingerprints.</li>
+        </ul>
+      </div>
+      <div class="scan-box">
+        <h3>&#9888; What Was NOT Scanned (and Why)</h3>
+        <div style="margin-bottom:8px;"><span class="ns-chip">Out of Static Scope: <strong>4</strong></span> <span class="ns-chip">Bytecode: <strong>2</strong></span> <span class="ns-chip">Encrypted/Protected: <strong>1</strong></span> <span class="ns-chip">Binary Asset: <strong>1</strong></span> <span class="ns-chip">Binary Document: <strong>1</strong></span></div>
+        <ul class="scan-list">
+          <li><strong>Bytecode (<code>.class</code>):</strong> Hashed &amp; path-checked; compiled bytecode is not decompiled.</li>
+          <li><strong>Binary Assets / Documents:</strong> Images, fonts, PDFs, Office docs, compiled <code>.jasper</code> hashed &amp; extension-checked; binary payloads not text-parsed.</li>
+          <li><strong>Encrypted Keystores / Archives:</strong> Password-protected <code>.p12</code>/<code>.jceks</code>/<code>.zip</code> require manual <code>keytool</code> / IT-KMU custody check.</li>
+          <li><strong>Safety Guards:</strong> Symlinks never followed; Zip Slip entries never extracted; size/ratio/depth caps prevent Zip Bombs.</li>
+          <li><strong>Post-Deploy Controls:</strong> Live HTTP 404 probes, Oracle Linux file permissions, runtime-generated files, and IT/KMU provenance require operational verification.</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="sub-details">
+      <summary class="sub-summary">
+        <span>View Complete "Not Scanned" Item Ledger (9 items)</span>
+        <span class="muted">Click to expand</span>
+      </summary>
+      <div class="table-wrap" style="padding:0 10px 10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Item / Control</th>
+              <th>Reason Category</th>
+              <th>Type</th>
+              <th>Size</th>
+              <th>Explanation</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr>
+          <td class="mono f-path-ns">WEB-INF/keystore/app.p12</td>
+          <td class="nowrap"><span class="ns-cat">Encrypted/Protected</span></td>
+          <td class="nowrap muted">File</td>
+          <td class="nowrap muted">29 B</td>
+          <td class="muted">Password-protected keystore contents require manual keytool verification with IT/KMU custody (password never passed to scanner).</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">WEB-INF/lib/vendor-framework-3.1.jar!/org/example/Client.class</td>
+          <td class="nowrap"><span class="ns-cat">Bytecode</span></td>
+          <td class="nowrap muted">Archive Entry</td>
+          <td class="nowrap muted">72 B</td>
+          <td class="muted">Compiled Java .class bytecode inside archive (not decompiled).</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">WEB-INF/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/Service.class</td>
+          <td class="nowrap"><span class="ns-cat">Bytecode</span></td>
+          <td class="nowrap muted">Archive Entry</td>
+          <td class="nowrap muted">40 B</td>
+          <td class="muted">Compiled Java .class bytecode inside archive (not decompiled).</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">images/logo.png</td>
+          <td class="nowrap"><span class="ns-cat">Binary Asset</span></td>
+          <td class="nowrap muted">File</td>
+          <td class="nowrap muted">20 B</td>
+          <td class="muted">Binary image/font/media asset — extension whitelisted &amp; hashed; pixel/binary payload not text-scanned.</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">reports/customer_statement.pdf</td>
+          <td class="nowrap"><span class="ns-cat">Binary Document</span></td>
+          <td class="nowrap muted">File</td>
+          <td class="nowrap muted">32 B</td>
+          <td class="muted">Binary document/compiled report format — extension/location checked &amp; hashed; internal content not parsed.</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">Post-Deployment HTTP Accessibility Probes</td>
+          <td class="nowrap"><span class="ns-cat">Out of Static Scope</span></td>
+          <td class="nowrap muted">Post Deploy Check</td>
+          <td class="nowrap muted">-</td>
+          <td class="muted">Live HTTP 404/403 verification (e.g., WEB-INF/web.xml, META-INF/context.xml, .bak, .git/HEAD) must be run after deployment against the production URL (YSP Sec. 14.1).</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">Runtime-Generated Files &amp; Upload Folders</td>
+          <td class="nowrap"><span class="ns-cat">Out of Static Scope</span></td>
+          <td class="nowrap muted">Runtime Check</td>
+          <td class="nowrap muted">-</td>
+          <td class="muted">Files created dynamically during app execution (uploads, reports, temp files, logs) require post-smoke-test `find -newer` check &amp; Wazuh FIM monitoring (YSP Ch. 11).</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">Filesystem Ownership &amp; Permissions</td>
+          <td class="nowrap"><span class="ns-cat">Out of Static Scope</span></td>
+          <td class="nowrap muted">Post Deploy Check</td>
+          <td class="nowrap muted">-</td>
+          <td class="muted">Target Oracle Linux permissions (600/640 for keystores, read-only web root for Tomcat account) cannot be determined from a static Windows/archive scan (YSP Sec. 9.4 &amp; Table 12-1).</td>
+        </tr>
+        <tr>
+          <td class="mono f-path-ns">IT/KMU Credential Provenance &amp; Approved Encryption Mechanism</td>
+          <td class="nowrap"><span class="ns-cat">Out of Static Scope</span></td>
+          <td class="nowrap muted">Post Deploy Check</td>
+          <td class="nowrap muted">-</td>
+          <td class="muted">Static analysis cannot prove whether a valid-looking ciphertext was generated by IT/KMU (vs. Delivery Team). Human attestation with IT/KMU is mandatory (YSP Ch. 7 &amp; 8).</td>
+        </tr>
+          </tbody>
+        </table>
+        
+      </div>
+    </details>
+  </section>
+
+  <!-- 25-Item Mandatory YSP Production Deployment Security Checklist -->
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2>Mandatory Production Deployment Security Checklist (YSP Table 14-1)</h2>
+        <p class="section-sub">Auto-populated from scan evidence. Items marked "Manual Verification" require Release/AMS/IT-KMU confirmation before release approval.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">#</th>
+            <th>Validation Item</th>
+            <th>Expected Result</th>
+            <th>Status</th>
+            <th>Evidence Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td class="center muted mono">1</td>
+          <td><strong>Verify every file received from Delivery</strong></td>
+          <td class="muted">All files reviewed; inventory retained</td>
+          <td class="nowrap"><span class="pill pill-review">Needs Review</span></td>
+          <td class="muted">1 item(s) require review: F-0004</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">2</td>
+          <td><strong>Check .zip, .tar, .gz, .txt files in public folders</strong></td>
+          <td class="muted">None present</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">2 blocking finding(s): F-0002, F-0018</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">3</td>
+          <td><strong>Check backup files (.bak, .old, _backup, ~, .orig)</strong></td>
+          <td class="muted">None present</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">2 blocking finding(s): F-0003, F-0007</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">4</td>
+          <td><strong>Verify approved extensions in public folders</strong></td>
+          <td class="muted">Only whitelisted web/approved extensions</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">6 blocking finding(s): F-0005, F-0016, F-0002, F-0018, F-0019</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">5</td>
+          <td><strong>Check new or non-standard extensions</strong></td>
+          <td class="muted">CISO prior approval obtained</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">3 blocking finding(s): F-0016, F-0002, F-0018</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">6</td>
+          <td><strong>Review all configuration files</strong></td>
+          <td class="muted">All entries understood &amp; clean</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">1 blocking finding(s): F-0005</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">7</td>
+          <td><strong>Check for clear-text passwords</strong></td>
+          <td class="muted">None present</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">3 blocking finding(s): F-0006, F-0008, F-0015</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">8</td>
+          <td><strong>Check for clear-text API keys</strong></td>
+          <td class="muted">None present</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">3 blocking finding(s): F-0006, F-0008, F-0015</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">9</td>
+          <td><strong>Verify sensitive configuration values</strong></td>
+          <td class="muted">Protected using approved mechanism</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">3 blocking finding(s): F-0006, F-0008, F-0015</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">10</td>
+          <td><strong>Verify 32-character hexadecimal values</strong></td>
+          <td class="muted">Correct format and approved encryption verified</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">1 blocking finding(s): F-0006</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">11</td>
+          <td><strong>Verify private key formats</strong></td>
+          <td class="muted">Only .p12 or .jceks</td>
+          <td class="nowrap"><span class="pill pill-review">Needs Review</span></td>
+          <td class="muted">1 item(s) require review: F-0013</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">12</td>
+          <td><strong>Verify private key locations</strong></td>
+          <td class="muted">Protected; not publicly accessible</td>
+          <td class="nowrap"><span class="pill pill-review">Needs Review</span></td>
+          <td class="muted">1 item(s) require review: F-0013</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">13</td>
+          <td><strong>Check JRXML files and folders in public locations</strong></td>
+          <td class="muted">None present</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">1 blocking finding(s): F-0020</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">14</td>
+          <td><strong>Check PDF files in public locations</strong></td>
+          <td class="muted">None present</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">1 blocking finding(s): F-0019</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">15</td>
+          <td><strong>Review context.xml</strong></td>
+          <td class="muted">No clear-text database passwords</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">2 blocking finding(s): F-0006, F-0005</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">16</td>
+          <td><strong>Review all other configuration files</strong></td>
+          <td class="muted">No clear-text credentials</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">3 blocking finding(s): F-0006, F-0008, F-0015</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">17</td>
+          <td><strong>Verify source of production-sensitive configuration</strong></td>
+          <td class="muted">IT/KMU only</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">Sensitive values detected in package — confirm not from Delivery</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">18</td>
+          <td><strong>Check whether Delivery supplied sensitive values</strong></td>
+          <td class="muted">None received</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">3 blocking finding(s): F-0006, F-0008, F-0015</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">19</td>
+          <td><strong>Check whether production secrets are embedded in the patch</strong></td>
+          <td class="muted">None present</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">3 blocking finding(s): F-0006, F-0008, F-0015</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">20</td>
+          <td><strong>Verify application upload/download locations</strong></td>
+          <td class="muted">Outside public folders</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">1 blocking finding(s): F-0012</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">21</td>
+          <td><strong>Verify application-generated temporary files</strong></td>
+          <td class="muted">Not created in public folders</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">1 blocking finding(s): F-0012</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">22</td>
+          <td><strong>Verify application file permissions</strong></td>
+          <td class="muted">Only authorised access</td>
+          <td class="nowrap"><span class="pill pill-review">Manual Verification</span></td>
+          <td class="muted">Verify on target Oracle Linux host (600/640 keystores, RO web root)</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">23</td>
+          <td><strong>Verify HTTP accessibility of sensitive files</strong></td>
+          <td class="muted">Sensitive files not accessible (404/403)</td>
+          <td class="nowrap"><span class="pill pill-review">Manual Verification</span></td>
+          <td class="muted">Run YSP Sec. 14.1 curl probes after deployment</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">24</td>
+          <td><strong>Record security validation results</strong></td>
+          <td class="muted">Evidence maintained</td>
+          <td class="nowrap"><span class="pill pill-pass">Pass</span></td>
+          <td class="muted">Generated by YSP DeployGuard at 2026-12-22T20:35:00+05:30</td>
+        </tr>
+        <tr>
+          <td class="center muted mono">25</td>
+          <td><strong>Confirm deployment readiness</strong></td>
+          <td class="muted">All mandatory checks passed</td>
+          <td class="nowrap"><span class="pill pill-fail">Fail</span></td>
+          <td class="muted">Decision: DO NOT DEPLOY (Found 12 issue(s) that MUST be fixed before deploying (5 Critical, 6 High). Please stop this deployment and fix the items below (YSP Ch. 13).)</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="signoff-grid">
+      <div class="signoff-box">
+        <div class="signoff-role">Deployment Engineer</div>
+        <div class="signoff-line"></div>
+        <div class="signoff-sub">Name / Signature / Date</div>
+      </div>
+      <div class="signoff-box">
+        <div class="signoff-role">Deployment Team Lead</div>
+        <div class="signoff-line"></div>
+        <div class="signoff-sub">Name / Signature / Date</div>
+      </div>
+      <div class="signoff-box">
+        <div class="signoff-role">IT / KMU Attestation</div>
+        <div class="signoff-line"></div>
+        <div class="signoff-sub">Secrets Source Verified / Date</div>
+      </div>
+      <div class="signoff-box">
+        <div class="signoff-role">CISO Exception Ref (if any)</div>
+        <div class="signoff-line"></div>
+        <div class="signoff-sub">Nelby Joseph / Ticket Ref</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEPARATE COLLAPSIBLE DROPDOWN FOR SHA-256 HASHES (Placed below main report) -->
+  <details class="dropdown-card" id="hashesDropdown">
+    <summary>
+      <div class="dd-title">
+        <span class="dd-arrow">&#9656;</span>
+        <span>File Integrity &amp; SHA-256 Hashes Inventory</span>
+        <span class="pill pill-na">21 files</span>
+        <span class="pill pill-pass">Manifest VERIFIED</span>
+      </div>
+      <span class="muted" style="font-size:12px;">Separate dropdown &mdash; click to expand hashes</span>
+    </summary>
+    <div class="dd-body">
+      <div style="padding-top:14px;">
+        
+        <div class="filter-bar">
+          <input type="text" class="filter-input" id="hSearch" placeholder="Filter by file path or SHA-256 hash..." oninput="applyHashFilters()">
+          <select class="filter-select" id="hScope" onchange="applyHashFilters()">
+            <option value="ALL">All Scopes</option>
+            <option value="public">Public Folder</option>
+            <option value="protected">Protected (WEB-INF/META-INF)</option>
+            <option value="config">Config Patch</option>
+            <option value="jar_first_party">First-Party JAR Entries</option>
+            <option value="jar_third_party">Third-Party JAR Entries</option>
+            <option value="archive">Root Archive</option>
+          </select>
+          <button type="button" class="copy-btn" style="padding:6px 12px;" onclick="downloadHashesCsv()">Download Hashes CSV</button>
+          <span class="muted" id="hCountLabel"></span>
+        </div>
+        <div class="table-wrap" style="max-height:520px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+          <table id="hashesTable">
+            <thead style="position:sticky;top:0;z-index:2;">
+              <tr>
+                <th>File Path</th>
+                <th>Scope</th>
+                <th>Size</th>
+                <th>SHA-256 Hash</th>
+                <th>Manifest</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+        <tr class="hash-row" data-scope="public" data-search="index.html d1aaaa0fcf6cb279ed8aee4331c57d17705418d535b90fddb8ee509002814b4a public">
+          <td class="mono h-path">index.html</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">88 B</td>
+          <td class="mono h-sha">
+            <span title="d1aaaa0fcf6cb279ed8aee4331c57d17705418d535b90fddb8ee509002814b4a">d1aaaa0fcf6cb279ed8aee4331c57d17705418d535b90fddb8ee509002814b4a</span>
+            <button type="button" class="copy-btn" onclick="copyText('d1aaaa0fcf6cb279ed8aee4331c57d17705418d535b90fddb8ee509002814b4a', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="login.jsp aedc11eae896e8733e12914bb0237bb8bb00bc5b024c04a79f5215ad57700b23 public">
+          <td class="mono h-path">login.jsp</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">114 B</td>
+          <td class="mono h-sha">
+            <span title="aedc11eae896e8733e12914bb0237bb8bb00bc5b024c04a79f5215ad57700b23">aedc11eae896e8733e12914bb0237bb8bb00bc5b024c04a79f5215ad57700b23</span>
+            <button type="button" class="copy-btn" onclick="copyText('aedc11eae896e8733e12914bb0237bb8bb00bc5b024c04a79f5215ad57700b23', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="login.jsp_26_backup 12f0d1ed0f69a8faed7418de58ffee3db886e531b61b5fca681925b2243bcc5b public">
+          <td class="mono h-path">login.jsp_26_backup</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">59 B</td>
+          <td class="mono h-sha">
+            <span title="12f0d1ed0f69a8faed7418de58ffee3db886e531b61b5fca681925b2243bcc5b">12f0d1ed0f69a8faed7418de58ffee3db886e531b61b5fca681925b2243bcc5b</span>
+            <button type="button" class="copy-btn" onclick="copyText('12f0d1ed0f69a8faed7418de58ffee3db886e531b61b5fca681925b2243bcc5b', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="test.jsp 0a7c4b8f28ca444c96b7734f55f9ea1d0153acac82e5026570fa0d1b3f9e0fd7 public">
+          <td class="mono h-path">test.jsp</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">48 B</td>
+          <td class="mono h-sha">
+            <span title="0a7c4b8f28ca444c96b7734f55f9ea1d0153acac82e5026570fa0d1b3f9e0fd7">0a7c4b8f28ca444c96b7734f55f9ea1d0153acac82e5026570fa0d1b3f9e0fd7</span>
+            <button type="button" class="copy-btn" onclick="copyText('0a7c4b8f28ca444c96b7734f55f9ea1d0153acac82e5026570fa0d1b3f9e0fd7', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="web.xml 27f53bd7001620e1b090cbb7b1b9b95029a31f982c6e6b1b1a94c4b055980b02 public">
+          <td class="mono h-path">web.xml</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">55 B</td>
+          <td class="mono h-sha">
+            <span title="27f53bd7001620e1b090cbb7b1b9b95029a31f982c6e6b1b1a94c4b055980b02">27f53bd7001620e1b090cbb7b1b9b95029a31f982c6e6b1b1a94c4b055980b02</span>
+            <button type="button" class="copy-btn" onclick="copyText('27f53bd7001620e1b090cbb7b1b9b95029a31f982c6e6b1b1a94c4b055980b02', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="protected" data-search="meta-inf/context.xml dd6101ce8c920e8089f5aeaf5eb47ec230429839500032195eb515c73efe5c21 protected">
+          <td class="mono h-path">META-INF/context.xml</td>
+          <td class="nowrap muted">Protected</td>
+          <td class="nowrap muted">138 B</td>
+          <td class="mono h-sha">
+            <span title="dd6101ce8c920e8089f5aeaf5eb47ec230429839500032195eb515c73efe5c21">dd6101ce8c920e8089f5aeaf5eb47ec230429839500032195eb515c73efe5c21</span>
+            <button type="button" class="copy-btn" onclick="copyText('dd6101ce8c920e8089f5aeaf5eb47ec230429839500032195eb515c73efe5c21', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="protected" data-search="web-inf/web.xml 57609e54dc8a371b17d96f8efa0c03088b502a9a6fb11f6317fcd66cb1e39b44 protected">
+          <td class="mono h-path">WEB-INF/web.xml</td>
+          <td class="nowrap muted">Protected</td>
+          <td class="nowrap muted">91 B</td>
+          <td class="mono h-sha">
+            <span title="57609e54dc8a371b17d96f8efa0c03088b502a9a6fb11f6317fcd66cb1e39b44">57609e54dc8a371b17d96f8efa0c03088b502a9a6fb11f6317fcd66cb1e39b44</span>
+            <button type="button" class="copy-btn" onclick="copyText('57609e54dc8a371b17d96f8efa0c03088b502a9a6fb11f6317fcd66cb1e39b44', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="protected" data-search="web-inf/web.xml.old 1d85e942bdf81f07840d9d9449f14da617d02ef47aa7295ecb687873b77f5d8e protected">
+          <td class="mono h-path">WEB-INF/web.xml.old</td>
+          <td class="nowrap muted">Protected</td>
+          <td class="nowrap muted">93 B</td>
+          <td class="mono h-sha">
+            <span title="1d85e942bdf81f07840d9d9449f14da617d02ef47aa7295ecb687873b77f5d8e">1d85e942bdf81f07840d9d9449f14da617d02ef47aa7295ecb687873b77f5d8e</span>
+            <button type="button" class="copy-btn" onclick="copyText('1d85e942bdf81f07840d9d9449f14da617d02ef47aa7295ecb687873b77f5d8e', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="protected" data-search="web-inf/classes/application.properties adc5f4f33393441de87ce3e45cb92fa08435584b643fedb11aa6da459bd1a4b5 protected">
+          <td class="mono h-path">WEB-INF/classes/application.properties</td>
+          <td class="nowrap muted">Protected</td>
+          <td class="nowrap muted">324 B</td>
+          <td class="mono h-sha">
+            <span title="adc5f4f33393441de87ce3e45cb92fa08435584b643fedb11aa6da459bd1a4b5">adc5f4f33393441de87ce3e45cb92fa08435584b643fedb11aa6da459bd1a4b5</span>
+            <button type="button" class="copy-btn" onclick="copyText('adc5f4f33393441de87ce3e45cb92fa08435584b643fedb11aa6da459bd1a4b5', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="protected" data-search="web-inf/keystore/app.p12 266d467f89fb9fdf77fc10b8c87b854c9f9f7b9c975f2b10aff763d4b25f2afa protected">
+          <td class="mono h-path">WEB-INF/keystore/app.p12</td>
+          <td class="nowrap muted">Protected</td>
+          <td class="nowrap muted">29 B</td>
+          <td class="mono h-sha">
+            <span title="266d467f89fb9fdf77fc10b8c87b854c9f9f7b9c975f2b10aff763d4b25f2afa">266d467f89fb9fdf77fc10b8c87b854c9f9f7b9c975f2b10aff763d4b25f2afa</span>
+            <button type="button" class="copy-btn" onclick="copyText('266d467f89fb9fdf77fc10b8c87b854c9f9f7b9c975f2b10aff763d4b25f2afa', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="jar_third_party" data-search="web-inf/lib/vendor-framework-3.1.jar!/org/example/defaults.properties 82eb823b17c91abdec2b868c66b413c413342db41b46fbf4d611bbc0fdae9a7e jar_third_party">
+          <td class="mono h-path">WEB-INF/lib/vendor-framework-3.1.jar!/org/example/defaults.properties</td>
+          <td class="nowrap muted">Jar Third Party</td>
+          <td class="nowrap muted">42 B</td>
+          <td class="mono h-sha">
+            <span title="82eb823b17c91abdec2b868c66b413c413342db41b46fbf4d611bbc0fdae9a7e">82eb823b17c91abdec2b868c66b413c413342db41b46fbf4d611bbc0fdae9a7e</span>
+            <button type="button" class="copy-btn" onclick="copyText('82eb823b17c91abdec2b868c66b413c413342db41b46fbf4d611bbc0fdae9a7e', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="muted">N/A</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="protected" data-search="web-inf/lib/vendor-framework-3.1.jar bb5fea8073b45f0b17461ab687ea3492288a214c7a71b16b4b601cfba67b2a06 protected">
+          <td class="mono h-path">WEB-INF/lib/vendor-framework-3.1.jar</td>
+          <td class="nowrap muted">Protected</td>
+          <td class="nowrap muted">526 B</td>
+          <td class="mono h-sha">
+            <span title="bb5fea8073b45f0b17461ab687ea3492288a214c7a71b16b4b601cfba67b2a06">bb5fea8073b45f0b17461ab687ea3492288a214c7a71b16b4b601cfba67b2a06</span>
+            <button type="button" class="copy-btn" onclick="copyText('bb5fea8073b45f0b17461ab687ea3492288a214c7a71b16b4b601cfba67b2a06', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="jar_first_party" data-search="web-inf/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/service.properties f445d5e80e34678e021bdefb9b4e93264837aba98e9c5aeb7a737d5e90517728 jar_first_party">
+          <td class="mono h-path">WEB-INF/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/service.properties</td>
+          <td class="nowrap muted">Jar First Party</td>
+          <td class="nowrap muted">46 B</td>
+          <td class="mono h-sha">
+            <span title="f445d5e80e34678e021bdefb9b4e93264837aba98e9c5aeb7a737d5e90517728">f445d5e80e34678e021bdefb9b4e93264837aba98e9c5aeb7a737d5e90517728</span>
+            <button type="button" class="copy-btn" onclick="copyText('f445d5e80e34678e021bdefb9b4e93264837aba98e9c5aeb7a737d5e90517728', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="muted">N/A</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="protected" data-search="web-inf/lib/ysp-customerone-core-1.4.jar e707e28589d984671f8435609e44caea4755158d4d98f59a3fa0d9a04d2015f5 protected">
+          <td class="mono h-path">WEB-INF/lib/ysp-customerone-core-1.4.jar</td>
+          <td class="nowrap muted">Protected</td>
+          <td class="nowrap muted">557 B</td>
+          <td class="mono h-sha">
+            <span title="e707e28589d984671f8435609e44caea4755158d4d98f59a3fa0d9a04d2015f5">e707e28589d984671f8435609e44caea4755158d4d98f59a3fa0d9a04d2015f5</span>
+            <button type="button" class="copy-btn" onclick="copyText('e707e28589d984671f8435609e44caea4755158d4d98f59a3fa0d9a04d2015f5', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="css/theme.css db2dee2a872e628978a93859c72ba40fdb7147ed827a7c5e392a890ac22ef472 public">
+          <td class="mono h-path">css/theme.css</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">62 B</td>
+          <td class="mono h-sha">
+            <span title="db2dee2a872e628978a93859c72ba40fdb7147ed827a7c5e392a890ac22ef472">db2dee2a872e628978a93859c72ba40fdb7147ed827a7c5e392a890ac22ef472</span>
+            <button type="button" class="copy-btn" onclick="copyText('db2dee2a872e628978a93859c72ba40fdb7147ed827a7c5e392a890ac22ef472', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="images/badge.svg 94fee6136d2bea46e980626e5d25bd1a93b5013cbcc87c229c35139367b5bddc public">
+          <td class="mono h-path">images/badge.svg</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">105 B</td>
+          <td class="mono h-sha">
+            <span title="94fee6136d2bea46e980626e5d25bd1a93b5013cbcc87c229c35139367b5bddc">94fee6136d2bea46e980626e5d25bd1a93b5013cbcc87c229c35139367b5bddc</span>
+            <button type="button" class="copy-btn" onclick="copyText('94fee6136d2bea46e980626e5d25bd1a93b5013cbcc87c229c35139367b5bddc', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="images/logo.png d51696591e6a664adeecee08d772d017975c6d8d466d015246afd911ca06d7e8 public">
+          <td class="mono h-path">images/logo.png</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">20 B</td>
+          <td class="mono h-sha">
+            <span title="d51696591e6a664adeecee08d772d017975c6d8d466d015246afd911ca06d7e8">d51696591e6a664adeecee08d772d017975c6d8d466d015246afd911ca06d7e8</span>
+            <button type="button" class="copy-btn" onclick="copyText('d51696591e6a664adeecee08d772d017975c6d8d466d015246afd911ca06d7e8', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="js/app.js dc469d6b523e18d8d85225bb3f085345ecd1fca5d0093ef3ea58fdf3220651da public">
+          <td class="mono h-path">js/app.js</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">91 B</td>
+          <td class="mono h-sha">
+            <span title="dc469d6b523e18d8d85225bb3f085345ecd1fca5d0093ef3ea58fdf3220651da">dc469d6b523e18d8d85225bb3f085345ecd1fca5d0093ef3ea58fdf3220651da</span>
+            <button type="button" class="copy-btn" onclick="copyText('dc469d6b523e18d8d85225bb3f085345ecd1fca5d0093ef3ea58fdf3220651da', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="notes/release-notes.txt 83a1ea60d9d128a016e0b9e1d5fd9bf41a09ad1ed143d459f9feea32b07d7f47 public">
+          <td class="mono h-path">notes/release-notes.txt</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">49 B</td>
+          <td class="mono h-sha">
+            <span title="83a1ea60d9d128a016e0b9e1d5fd9bf41a09ad1ed143d459f9feea32b07d7f47">83a1ea60d9d128a016e0b9e1d5fd9bf41a09ad1ed143d459f9feea32b07d7f47</span>
+            <button type="button" class="copy-btn" onclick="copyText('83a1ea60d9d128a016e0b9e1d5fd9bf41a09ad1ed143d459f9feea32b07d7f47', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="reports/customer_statement.pdf 59216c3ae657819b103866aa279a5667b472f97d6b183623df00af5c75d265e9 public">
+          <td class="mono h-path">reports/customer_statement.pdf</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">32 B</td>
+          <td class="mono h-sha">
+            <span title="59216c3ae657819b103866aa279a5667b472f97d6b183623df00af5c75d265e9">59216c3ae657819b103866aa279a5667b472f97d6b183623df00af5c75d265e9</span>
+            <button type="button" class="copy-btn" onclick="copyText('59216c3ae657819b103866aa279a5667b472f97d6b183623df00af5c75d265e9', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+        <tr class="hash-row" data-scope="public" data-search="reports/daily_tx.jrxml 3de3f0d82b368d2019d3c1b1755615af4092d826bc47121dfb4a776e93f07390 public">
+          <td class="mono h-path">reports/daily_tx.jrxml</td>
+          <td class="nowrap muted">Public</td>
+          <td class="nowrap muted">90 B</td>
+          <td class="mono h-sha">
+            <span title="3de3f0d82b368d2019d3c1b1755615af4092d826bc47121dfb4a776e93f07390">3de3f0d82b368d2019d3c1b1755615af4092d826bc47121dfb4a776e93f07390</span>
+            <button type="button" class="copy-btn" onclick="copyText('3de3f0d82b368d2019d3c1b1755615af4092d826bc47121dfb4a776e93f07390', this)" title="Copy SHA-256">Copy</button>
+          </td>
+          <td class="nowrap"><span class="pill pill-pass">MATCH</span></td>
+        </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <footer class="footer">
+    Generated by <strong>YSP DeployGuard v1.0.0</strong> &middot;
+    Aligned to <strong>YSP Production Deployment Security Guidelines v1.0 (10 Dec 2026)</strong> &middot;
+    100% Offline Self-Contained Report (Zero External Calls, Secrets Strictly Redacted)
+  </footer>
+</main>
+
+<script id="reportData" type="application/json">{"tool_name": "YSP DeployGuard", "tool_version": "1.0.0", "guideline_version": "YSP Production Deployment Security Guidelines v1.0 (10 Dec 2026)", "generated_at": "2026-12-22T20:35:00+05:30", "scan_duration_ms": 28, "target_path": "C:\\Users\\ganga\\.gemini\\antigravity\\scratch\\ysp-deploy-guard\\sample_data\\customerone_REL-2026-123", "target_type": "directory", "mode": "webapp", "app_name": "CustomerOne", "deployment_ref": "REL-2026-123", "environment": "Production", "policy_name": "YSP Standard Web Deployment Policy", "policy_profile": "standard-web", "reviewer": "Release & AMS Team", "package_sha256": "N/A (directory scan)", "allowed_core_extensions": [".css", ".html", ".js", ".jsp"], "allowed_asset_extensions": [".avif", ".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp"], "summary": {"decision": "DO NOT DEPLOY", "decision_reason": "Found 12 issue(s) that MUST be fixed before deploying (5 Critical, 6 High). Please stop this deployment and fix the items below (YSP Ch. 13).", "score": 0, "grade": "F", "total_files_discovered": 21, "files_scanned_content": 18, "files_scanned_metadata_only": 3, "files_not_scanned": 5, "total_bytes_discovered": 2571, "public_files_total": 12, "public_files_allowed_core": 5, "public_files_allowed_asset": 2, "public_files_flagged": 5, "protected_files_total": 7, "jars_total": 2, "jars_first_party": 1, "jars_third_party": 1, "jar_entries_inspected": 6, "archives_inspected": 0, "total_findings": 20, "active_findings": 20, "suppressed_findings": 0, "editable_fail_findings": 12, "editable_review_findings": 7, "third_party_jar_findings": 1, "severity_counts": {"CRITICAL": 5, "HIGH": 8, "MEDIUM": 7, "LOW": 0, "INFO": 0}, "manifest_status": "VERIFIED", "manifest_matched": 19, "manifest_mismatched": 0, "manifest_missing": 0, "manifest_unlisted": 0}, "categories": [{"key": "ext_allowlist", "name": "Allowed File Types in Public Folders", "description": "Checks that public folders ONLY contain approved web files (.html, .js, .css, .jsp) and approved images. Anything else (PDF, TXT, ZIP, XML, etc.) is flagged.", "status": "FAIL", "score": 51, "ysp_reference": "YSP Ch. 5", "total_findings": 3, "fail_count": 3, "review_count": 0, "suppressed_count": 0, "severity_counts": {"CRITICAL": 1, "HIGH": 2, "MEDIUM": 0, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9", "OWASP": "ASVS V12.5.1 / WSTG-CONF-03, CONF-04", "CWE": "CWE-530, CWE-552"}}, {"key": "backup_files", "name": "Backup, Date-Named & Extra Files", "description": "Looks for backup copies (.bak, .old, _backup, ~, .tmp), files with dates in the name, copy/final words, and unwanted files inside WEB-INF/META-INF.", "status": "FAIL", "score": 70, "ysp_reference": "YSP Sec. 3.2, 4.4–4.5", "total_findings": 2, "fail_count": 2, "review_count": 0, "suppressed_count": 0, "severity_counts": {"CRITICAL": 1, "HIGH": 0, "MEDIUM": 1, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9", "OWASP": "ASVS V12.5.1 / WSTG-CONF-04", "CWE": "CWE-530, CWE-552"}}, {"key": "secrets", "name": "Passwords & API Keys in Our Files", "description": "Checks our settings files and web pages for plain-text passwords, API keys, tokens, and login details.", "status": "FAIL", "score": 50, "ysp_reference": "YSP Ch. 7 & Ch. 8", "total_findings": 2, "fail_count": 2, "review_count": 0, "suppressed_count": 0, "severity_counts": {"CRITICAL": 2, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "8.6.2, 8.3.2, 6.5.4", "ISO 27001:2022": "A.5.17, A.8.24, A.5.3", "OWASP": "ASVS V2.10.4, V6.4.1", "CWE": "CWE-798, CWE-260"}}, {"key": "hex32", "name": "32-Character Hidden/Hex Values", "description": "Checks if 32-character hex codes are really just plain passwords, reused in more than one place, or waiting for IT/KMU confirmation.", "status": "FAIL", "score": 69, "ysp_reference": "YSP Sec. 7.3 & Ch. 8", "total_findings": 2, "fail_count": 1, "review_count": 1, "suppressed_count": 0, "severity_counts": {"CRITICAL": 1, "HIGH": 1, "MEDIUM": 0, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "6.5.4, 8.6.2", "ISO 27001:2022": "A.5.3, A.8.24, A.8.31", "OWASP": "ASVS V6.4.1", "CWE": "CWE-321, CWE-798"}}, {"key": "keys", "name": "Private Keys & Certificates", "description": "Makes sure private keys are stored only in approved .p12 or .jceks keystores inside safe folders — never .key/.der/.pem private keys or public folders.", "status": "NEEDS REVIEW", "score": 98, "ysp_reference": "YSP Ch. 9", "total_findings": 1, "fail_count": 0, "review_count": 1, "suppressed_count": 0, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 1, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "3.6, 3.7", "ISO 27001:2022": "A.8.24", "OWASP": "ASVS V6.4.2", "CWE": "CWE-321, CWE-522"}}, {"key": "reports_pdf", "name": "PDF & Report Files (JRXML/Jasper)", "description": "Makes sure PDF files, .jrxml/.jasper report files, and jrxml folders are not kept in public folders where anyone can download them.", "status": "FAIL", "score": 76, "ysp_reference": "YSP Ch. 10", "total_findings": 2, "fail_count": 2, "review_count": 0, "suppressed_count": 0, "severity_counts": {"CRITICAL": 0, "HIGH": 2, "MEDIUM": 0, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9, A.8.28", "OWASP": "ASVS V12.4.1, V12.5.1", "CWE": "CWE-552, CWE-200"}}, {"key": "config_redflags", "name": "Risky Settings (Red Flags)", "description": "Looks for unsafe Production settings like DEBUG logs, SQL logs, turned-off SSL checks, open admin pages (*), wildcard CORS, test users, or very long logins.", "status": "NEEDS REVIEW", "score": 96, "ysp_reference": "YSP Ch. 6, Table 6-1", "total_findings": 2, "fail_count": 0, "review_count": 2, "suppressed_count": 0, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 2, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "2.2, 6.5.1, 6.5.6", "ISO 27001:2022": "A.8.9, A.8.32, A.8.33", "OWASP": "ASVS V14.1", "CWE": "CWE-16, CWE-489"}}, {"key": "client_side", "name": "Browser Files Safety (JSP/JS/HTML/SVG)", "description": "Checks for test/debug pages, comments with passwords in HTML/JSP, internal IP addresses, console logs showing tokens, renamed CSV files, and scripts inside SVG images.", "status": "FAIL", "score": 78, "ysp_reference": "YSP Sec. 5.4–5.5", "total_findings": 4, "fail_count": 1, "review_count": 3, "suppressed_count": 0, "severity_counts": {"CRITICAL": 0, "HIGH": 2, "MEDIUM": 2, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "6.5.6", "ISO 27001:2022": "A.8.28", "OWASP": "ASVS V2.10.4, V14.3", "CWE": "CWE-540, CWE-615"}}, {"key": "runtime_paths", "name": "Upload & Temp Folder Locations", "description": "Checks that uploads, reports, logs, and temporary files are NOT saved inside public webapps folders.", "status": "FAIL", "score": 88, "ysp_reference": "YSP Ch. 11", "total_findings": 1, "fail_count": 1, "review_count": 0, "suppressed_count": 0, "severity_counts": {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 0, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9, A.8.28", "OWASP": "ASVS V12.4.1", "CWE": "CWE-552"}}, {"key": "integrity", "name": "Package Safety, Hidden Files & Links", "description": "Checks SHA-256 checksums against the Delivery list, blocks unsafe ZIP paths and shortcut links, and flags hidden files like .git or .env.", "status": "PASS", "score": 100, "ysp_reference": "YSP Sec. 4.3 & 4.5", "total_findings": 0, "fail_count": 0, "review_count": 0, "suppressed_count": 0, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "6.5.1, 11.5.2", "ISO 27001:2022": "A.8.16, A.8.32", "OWASP": "ASVS V14.2", "CWE": "CWE-22, CWE-354"}}, {"key": "third_party_jar", "name": "Third-Party JAR Files (Read-Only)", "description": "Looks inside vendor/library JAR files that our team cannot edit directly. Anything sensitive here is marked 'Needs Review' instead of auto-blocking.", "status": "NEEDS REVIEW", "score": 98, "ysp_reference": "YSP Ch. 7 & Policy", "total_findings": 1, "fail_count": 0, "review_count": 1, "suppressed_count": 0, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 1, "LOW": 0, "INFO": 0}, "compliance": {"PCI DSS v4.0.1": "6.3.2, 8.6.2", "ISO 27001:2022": "A.8.24, A.8.28", "OWASP": "ASVS V14.2", "CWE": "CWE-798, CWE-1395"}}], "findings": [{"id": "F-0003", "rule_id": "BAK-STRONG", "category": "backup_files", "severity": "CRITICAL", "status": "FAIL", "title": "Backup or temporary file found: 'login.jsp_26_backup'", "description": "This file name looks like a backup or temporary copy ('login.jsp_26_backup'). Because it is in a public folder, anyone with a browser can download it and read your code, SQL, or passwords (YSP Sec. 3.2).", "file_path": "login.jsp_26_backup", "location_type": "public", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "This file name looks like a backup or temporary copy ('login.jsp_26_backup').", "remediation": "Delete this backup/temporary file from the package. Keep old versions in Git/version control only.", "ysp_reference": "YSP Sec. 3.2, 4.4, 4.5 & Table 17-1", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9", "OWASP": "ASVS V12.5.1 / WSTG-CONF-04", "CWE": "CWE-530, CWE-552"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [3, 23], "tags": ["backup", "strong", "public"]}, {"id": "F-0006", "rule_id": "SEC-HEX32-PLAINTEXT", "category": "hex32", "severity": "CRITICAL", "status": "FAIL", "title": "Sensitive parameter 'password' populated", "description": "32-char hex value decodes to 16/16 printable ASCII bytes — likely hex-encoded CLEAR-TEXT password, NOT encryption (YSP Sec. 7.3)!", "file_path": "META-INF/context.xml", "location_type": "protected", "editable": true, "line_number": 2, "parameter_name": "password", "redacted_evidence": "password=****[REDACTED: len=32, hex32, printable=16/16, LIKELY_HEX_PLAINTEXT, fp=350e1acc38]", "remediation": "Stop deployment. Verify with IT/KMU whether this 32-hex value was provisioned by IT/KMU using the approved encryption mechanism. If supplied by Delivery, reject package and inform Nelby Joseph.", "ysp_reference": "YSP Ch. 7, Ch. 8 & Sec. 7.4", "compliance": {"PCI DSS v4.0.1": "6.5.4, 8.6.2", "ISO 27001:2022": "A.5.3, A.8.24, A.8.31", "OWASP": "ASVS V6.4.1", "CWE": "CWE-321, CWE-798"}, "container_path": null, "fingerprint": "350e1acc38", "suppression_info": null, "checklist_items": [7, 8, 9, 10, 15, 16, 17, 18, 19], "tags": ["secret", "ciso-escalate"]}, {"id": "F-0008", "rule_id": "SEC-CLEARTEXT", "category": "secrets", "severity": "CRITICAL", "status": "FAIL", "title": "Sensitive parameter 'jwt.secret' populated", "description": "Possible clear-text sensitive credential/secret detected in configuration or code. Must be removed from Delivery package and provisioned via IT/KMU.", "file_path": "WEB-INF/classes/application.properties", "location_type": "protected", "editable": true, "line_number": 5, "parameter_name": "jwt.secret", "redacted_evidence": "jwt.secret=****[REDACTED: len=28, fp=9c380baf02]", "remediation": "Stop deployment. Delivery Team must supply a blank template only. Report to Nelby Joseph and have IT/KMU provision & rotate the production credential.", "ysp_reference": "YSP Ch. 7, Ch. 8", "compliance": {"PCI DSS v4.0.1": "8.6.2, 8.3.2, 6.5.4", "ISO 27001:2022": "A.5.17, A.8.24, A.5.3", "OWASP": "ASVS V2.10.4, V6.4.1", "CWE": "CWE-798, CWE-260"}, "container_path": null, "fingerprint": "9c380baf02", "suppression_info": null, "checklist_items": [7, 8, 9, 16, 17, 18, 19], "tags": ["secret", "ciso-escalate"]}, {"id": "F-0015", "rule_id": "SEC-CLEARTEXT", "category": "secrets", "severity": "CRITICAL", "status": "FAIL", "title": "Sensitive parameter 'partner.client.secret' populated", "description": "Possible clear-text sensitive credential/secret detected in configuration or code. Must be removed from Delivery package and provisioned via IT/KMU.", "file_path": "WEB-INF/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/service.properties", "location_type": "jar_first_party", "editable": true, "line_number": 1, "parameter_name": "partner.client.secret", "redacted_evidence": "partner.client.secret=****[REDACTED: len=23, fp=1fddf4ae54]", "remediation": "Stop deployment. Delivery Team must supply a blank template only. Report to Nelby Joseph and have IT/KMU provision & rotate the production credential.", "ysp_reference": "YSP Ch. 7, Ch. 8", "compliance": {"PCI DSS v4.0.1": "8.6.2, 8.3.2, 6.5.4", "ISO 27001:2022": "A.5.17, A.8.24, A.5.3", "OWASP": "ASVS V2.10.4, V6.4.1", "CWE": "CWE-798, CWE-260"}, "container_path": "WEB-INF/lib/ysp-customerone-core-1.4.jar", "fingerprint": "1fddf4ae54", "suppression_info": null, "checklist_items": [7, 8, 9, 16, 17, 18, 19], "tags": ["secret", "ciso-escalate"]}, {"id": "F-0005", "rule_id": "PUB-CONFIG-FORBIDDEN", "category": "ext_allowlist", "severity": "CRITICAL", "status": "FAIL", "title": "Unapproved file extension in public folder: 'web.xml'", "description": "Extension '.xml' is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.", "file_path": "web.xml", "location_type": "public", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "Extension='.xml', size=55 bytes, location=PUBLIC", "remediation": "Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.", "ysp_reference": "YSP Table 3-1, 4-1 & Ch. 5", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9", "OWASP": "ASVS V12.5.1 / WSTG-CONF-03, CONF-04", "CWE": "CWE-530, CWE-552"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [4, 6, 15, 23], "tags": ["whitelist-violation", "public"]}, {"id": "F-0016", "rule_id": "CLIENT-SVG-ACTIVE", "category": "client_side", "severity": "HIGH", "status": "FAIL", "title": "Active script/event handler detected inside SVG image", "description": "SVG files can execute embedded JavaScript in browsers (XSS risk). Per YSP Sec. 5.5, SVGs must be purely static non-scriptable assets.", "file_path": "images/badge.svg", "location_type": "public", "editable": true, "line_number": 1, "parameter_name": null, "redacted_evidence": "SVG contains <script>, javascript:, <foreignObject>, or inline event handler", "remediation": "Sanitize the SVG to remove active scripts/event handlers or replace with a raster image format (.png/.webp).", "ysp_reference": "YSP Sec. 5.5", "compliance": {"PCI DSS v4.0.1": "6.5.6", "ISO 27001:2022": "A.8.28", "OWASP": "ASVS V2.10.4, V14.3", "CWE": "CWE-540, CWE-615"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [4, 5], "tags": ["svg", "xss"]}, {"id": "F-0002", "rule_id": "PUB-EXT-NOT-WHITELISTED", "category": "ext_allowlist", "severity": "HIGH", "status": "FAIL", "title": "Unapproved file extension in public folder: 'login.jsp_26_backup'", "description": "Extension '.jsp_26_backup' is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.", "file_path": "login.jsp_26_backup", "location_type": "public", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "Extension='.jsp_26_backup', size=59 bytes, location=PUBLIC", "remediation": "Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.", "ysp_reference": "YSP Ch. 5 (Allow-List)", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9", "OWASP": "ASVS V12.5.1 / WSTG-CONF-03, CONF-04", "CWE": "CWE-530, CWE-552"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [2, 4, 5], "tags": ["whitelist-violation", "public"]}, {"id": "F-0018", "rule_id": "PUB-EXT-NOT-WHITELISTED", "category": "ext_allowlist", "severity": "HIGH", "status": "FAIL", "title": "Unapproved file extension in public folder: 'release-notes.txt'", "description": "Extension '.txt' is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.", "file_path": "notes/release-notes.txt", "location_type": "public", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "Extension='.txt', size=49 bytes, location=PUBLIC", "remediation": "Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.", "ysp_reference": "YSP Ch. 5 (Allow-List)", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9", "OWASP": "ASVS V12.5.1 / WSTG-CONF-03, CONF-04", "CWE": "CWE-530, CWE-552"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [2, 4, 5], "tags": ["whitelist-violation", "public"]}, {"id": "F-0019", "rule_id": "PUB-PDF-FORBIDDEN", "category": "reports_pdf", "severity": "HIGH", "status": "FAIL", "title": "Unapproved file extension in public folder: 'customer_statement.pdf'", "description": "Extension '.pdf' is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.", "file_path": "reports/customer_statement.pdf", "location_type": "public", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "Extension='.pdf', size=32 bytes, location=PUBLIC", "remediation": "Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.", "ysp_reference": "YSP Ch. 5 & Sec. 10.2", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9, A.8.28", "OWASP": "ASVS V12.4.1, V12.5.1", "CWE": "CWE-552, CWE-200"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [4, 14, 23], "tags": ["whitelist-violation", "public"]}, {"id": "F-0020", "rule_id": "PUB-JRXML-FORBIDDEN", "category": "reports_pdf", "severity": "HIGH", "status": "FAIL", "title": "Unapproved file extension in public folder: 'daily_tx.jrxml'", "description": "Extension '.jrxml' is NOT in the public folder whitelist. Only approved web/image extensions are permitted in public folders.", "file_path": "reports/daily_tx.jrxml", "location_type": "public", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "Extension='.jrxml', size=90 bytes, location=PUBLIC", "remediation": "Remove file from public folder. Only whitelisted extensions are permitted publicly. Move protected assets to WEB-INF/META-INF or secure storage outside webapps, or obtain CISO approval register entry.", "ysp_reference": "YSP Ch. 5 & Sec. 10.1", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9, A.8.28", "OWASP": "ASVS V12.4.1, V12.5.1", "CWE": "CWE-552, CWE-200"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [4, 13, 23], "tags": ["whitelist-violation", "public"]}, {"id": "F-0012", "rule_id": "RUN-PUBLIC-STORAGE", "category": "runtime_paths", "severity": "HIGH", "status": "FAIL", "title": "Runtime file/log/upload path points inside public webapps directory", "description": "Files written into public webapps folders at runtime (uploads, exports, PDFs, temp files, logs) may become downloadable over HTTP/HTTPS.", "file_path": "WEB-INF/classes/application.properties", "location_type": "protected", "editable": true, "line_number": 9, "parameter_name": null, "redacted_evidence": "upload.dir=/app/tomcat/customerone/webapps/customerone/uploads", "remediation": "Relocate upload, export, report, temp, and log directories to secure storage outside webapps (e.g., /app/<app>/secure/).", "ysp_reference": "YSP Ch. 10 & Ch. 11", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9, A.8.28", "OWASP": "ASVS V12.4.1", "CWE": "CWE-552"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [20, 21], "tags": ["runtime-path"]}, {"id": "F-0007", "rule_id": "BAK-STRONG", "category": "backup_files", "severity": "MEDIUM", "status": "FAIL", "title": "Backup or temporary file found: 'web.xml.old'", "description": "This file name looks like a backup or temporary copy ('web.xml.old'). Even inside a protected folder (protected), old backup or temporary files should never be deployed (YSP Table 17-1).", "file_path": "WEB-INF/web.xml.old", "location_type": "protected", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "This file name looks like a backup or temporary copy ('web.xml.old').", "remediation": "Delete this backup/temporary file from the package. Keep old versions in Git/version control only.", "ysp_reference": "YSP Sec. 3.2, 4.4, 4.5 & Table 17-1", "compliance": {"PCI DSS v4.0.1": "2.2", "ISO 27001:2022": "A.8.9", "OWASP": "ASVS V12.5.1 / WSTG-CONF-04", "CWE": "CWE-530, CWE-552"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [3, 23], "tags": ["backup", "strong", "protected"]}, {"id": "F-0004", "rule_id": "CLIENT-TEST-PAGE", "category": "client_side", "severity": "HIGH", "status": "NEEDS_REVIEW", "title": "Possible test/diagnostic page in public folder: 'test.jsp'", "description": "Test, debug, info, or snoop pages can disclose environment variables, session data, or internal logic (YSP Table 3-3 & 5-2).", "file_path": "test.jsp", "location_type": "public", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "Filename matches diagnostic/test pattern: test.jsp", "remediation": "Remove test/diagnostic pages from production builds, or confirm approved business purpose with Deployment Team Lead.", "ysp_reference": "YSP Table 3-3 & Table 5-2", "compliance": {"PCI DSS v4.0.1": "6.5.6", "ISO 27001:2022": "A.8.28", "OWASP": "ASVS V2.10.4, V14.3", "CWE": "CWE-540, CWE-615"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [1, 4], "tags": ["test-page", "public"]}, {"id": "F-0009", "rule_id": "SEC-HEX32-VERIFY", "category": "hex32", "severity": "HIGH", "status": "NEEDS_REVIEW", "title": "Sensitive parameter 'api.secret' populated", "description": "32-char hex value present (printable=5/16). Format alone does not prove encryption. Verify approved mechanism and confirm provisioned by IT/KMU, NOT Delivery Team (YSP Ch. 7 & 8).", "file_path": "WEB-INF/classes/application.properties", "location_type": "protected", "editable": true, "line_number": 6, "parameter_name": "api.secret", "redacted_evidence": "api.secret=****[REDACTED: len=32, hex32, printable=5/16, fp=b44f3ae692]", "remediation": "Stop deployment. Verify with IT/KMU whether this 32-hex value was provisioned by IT/KMU using the approved encryption mechanism. If supplied by Delivery, reject package and inform Nelby Joseph.", "ysp_reference": "YSP Ch. 7, Ch. 8", "compliance": {"PCI DSS v4.0.1": "6.5.4, 8.6.2", "ISO 27001:2022": "A.5.3, A.8.24, A.8.31", "OWASP": "ASVS V6.4.1", "CWE": "CWE-321, CWE-798"}, "container_path": null, "fingerprint": "b44f3ae692", "suppression_info": null, "checklist_items": [7, 8, 9, 10, 16, 17, 18, 19], "tags": ["secret", "verify-it-kmu"]}, {"id": "F-0017", "rule_id": "CLIENT-CONSOLE-SENSITIVE", "category": "client_side", "severity": "MEDIUM", "status": "NEEDS_REVIEW", "title": "Browser console log mentions a sensitive word (please check)", "description": "A console.log/debug/error line mentions a word like token, password, secret, or API key. Sometimes this is just a harmless error message (like 'Invalid password'), and sometimes it prints a real secret variable.", "file_path": "js/app.js", "location_type": "public", "editable": true, "line_number": 2, "parameter_name": null, "redacted_evidence": "console.log(sessionToken);", "remediation": "Check the line: if it prints a real variable/value, remove it before deploying. If it is just a plain message string, mark as reviewed.", "ysp_reference": "YSP Table 5-2", "compliance": {"PCI DSS v4.0.1": "6.5.6", "ISO 27001:2022": "A.8.28", "OWASP": "ASVS V2.10.4, V14.3", "CWE": "CWE-540, CWE-615"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [4, 8], "tags": ["client-side", "logging", "possible-fp"]}, {"id": "F-0001", "rule_id": "CLIENT-HTML-COMMENT", "category": "client_side", "severity": "MEDIUM", "status": "NEEDS_REVIEW", "title": "Potentially sensitive HTML comment in client-side page (keyword: 'TODO')", "description": "HTML comments (<!-- -->) in JSP/HTML are sent to every browser visitor (unlike JSP comments <%-- --%> which are stripped server-side).", "file_path": "login.jsp", "location_type": "public", "editable": true, "line_number": 2, "parameter_name": null, "redacted_evidence": "HTML comment containing keyword 'TODO' (body redacted for safety, len=39)", "remediation": "Remove the comment or convert sensitive JSP comments to server-side <%-- ... --%>.", "ysp_reference": "YSP Table 3-3 & Table 5-2", "compliance": {"PCI DSS v4.0.1": "6.5.6", "ISO 27001:2022": "A.8.28", "OWASP": "ASVS V2.10.4, V14.3", "CWE": "CWE-540, CWE-615"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [4, 7], "tags": ["client-side", "html-comment"]}, {"id": "F-0010", "rule_id": "CFG-DEBUG-LOG", "category": "config_redflags", "severity": "MEDIUM", "status": "NEEDS_REVIEW", "title": "Verbose DEBUG/TRACE logging enabled", "description": "Production configuration red flag detected (YSP Table 6-1): Verbose DEBUG/TRACE logging enabled.", "file_path": "WEB-INF/classes/application.properties", "location_type": "protected", "editable": true, "line_number": 7, "parameter_name": null, "redacted_evidence": "logging.level.root=DEBUG", "remediation": "Set production logging level to INFO or WARN to prevent secrets, PAN fragments, or SQL from leaking to logs.", "ysp_reference": "YSP Ch. 6, Table 6-1", "compliance": {"PCI DSS v4.0.1": "2.2, 6.5.1, 6.5.6", "ISO 27001:2022": "A.8.9, A.8.32, A.8.33", "OWASP": "ASVS V14.1", "CWE": "CWE-16, CWE-489"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [6], "tags": ["config-redflag"]}, {"id": "F-0011", "rule_id": "CFG-CORS-WILDCARD", "category": "config_redflags", "severity": "MEDIUM", "status": "NEEDS_REVIEW", "title": "Permissive wildcard CORS origin configured", "description": "Production configuration red flag detected (YSP Table 6-1): Permissive wildcard CORS origin configured.", "file_path": "WEB-INF/classes/application.properties", "location_type": "protected", "editable": true, "line_number": 8, "parameter_name": null, "redacted_evidence": "allowedOrigins=*", "remediation": "Restrict CORS allowed origins to explicit trusted production domains.", "ysp_reference": "YSP Ch. 6, Table 6-1", "compliance": {"PCI DSS v4.0.1": "2.2, 6.5.1, 6.5.6", "ISO 27001:2022": "A.8.9, A.8.32, A.8.33", "OWASP": "ASVS V14.1", "CWE": "CWE-16, CWE-489"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [6], "tags": ["config-redflag"]}, {"id": "F-0013", "rule_id": "KEY-KEYSTORE-VERIFY", "category": "keys", "severity": "MEDIUM", "status": "NEEDS_REVIEW", "title": "Keystore 'app.p12' requires IT/KMU custody & content verification", "description": "Approved keystore format detected. Its internal contents are password-protected (not scanned). Confirm provisioned by IT/KMU (NOT Delivery Team) and filesystem permissions are 600/640.", "file_path": "WEB-INF/keystore/app.p12", "location_type": "protected", "editable": true, "line_number": null, "parameter_name": null, "redacted_evidence": "Approved keystore format (.p12) at WEB-INF/keystore/app.p12", "remediation": "Verify with keytool -list -v (prompted password), confirm IT/KMU provenance, and verify secure location outside webapps.", "ysp_reference": "YSP Ch. 9, Sec. 9.3–9.4", "compliance": {"PCI DSS v4.0.1": "3.6, 3.7", "ISO 27001:2022": "A.8.24", "OWASP": "ASVS V6.4.2", "CWE": "CWE-321, CWE-522"}, "container_path": null, "fingerprint": null, "suppression_info": null, "checklist_items": [11, 12, 17, 18, 22], "tags": ["keystore", "verify-it-kmu"]}, {"id": "F-0014", "rule_id": "JAR-SEC-CLEARTEXT", "category": "third_party_jar", "severity": "MEDIUM", "status": "NEEDS_REVIEW", "title": "Sensitive parameter 'sample.api.password' populated (third-party JAR)", "description": "Possible hard-coded credential inside a third-party JAR property/config file (cannot modify directly). Verify whether it is a benign default/example/test value or escalate to vendor/CISO.", "file_path": "WEB-INF/lib/vendor-framework-3.1.jar!/org/example/defaults.properties", "location_type": "jar_third_party", "editable": false, "line_number": 1, "parameter_name": "sample.api.password", "redacted_evidence": "sample.api.password=****[REDACTED: len=21, fp=0a77f3a545]", "remediation": "Third-party JAR cannot be edited directly. Confirm with Delivery/vendor whether this value is a benign default/placeholder. Document decision or apply approved exception.", "ysp_reference": "YSP Ch. 7, Ch. 8", "compliance": {"PCI DSS v4.0.1": "6.3.2, 8.6.2", "ISO 27001:2022": "A.8.24, A.8.28", "OWASP": "ASVS V14.2", "CWE": "CWE-798, CWE-1395"}, "container_path": "WEB-INF/lib/vendor-framework-3.1.jar", "fingerprint": "0a77f3a545", "suppression_info": null, "checklist_items": [7, 8, 9, 16, 17, 18, 19], "tags": ["third-party-jar", "cannot-edit"]}], "suppressed_findings": [], "file_records": [{"path": "index.html", "location_type": "public", "extension": ".html", "size_bytes": 88, "sha256": "d1aaaa0fcf6cb279ed8aee4331c57d17705418d535b90fddb8ee509002814b4a", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "core"}, {"path": "login.jsp", "location_type": "public", "extension": ".jsp", "size_bytes": 114, "sha256": "aedc11eae896e8733e12914bb0237bb8bb00bc5b024c04a79f5215ad57700b23", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "core"}, {"path": "login.jsp_26_backup", "location_type": "public", "extension": ".jsp_26_backup", "size_bytes": 59, "sha256": "12f0d1ed0f69a8faed7418de58ffee3db886e531b61b5fca681925b2243bcc5b", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "unapproved"}, {"path": "test.jsp", "location_type": "public", "extension": ".jsp", "size_bytes": 48, "sha256": "0a7c4b8f28ca444c96b7734f55f9ea1d0153acac82e5026570fa0d1b3f9e0fd7", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "core"}, {"path": "web.xml", "location_type": "public", "extension": ".xml", "size_bytes": 55, "sha256": "27f53bd7001620e1b090cbb7b1b9b95029a31f982c6e6b1b1a94c4b055980b02", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "unapproved"}, {"path": "META-INF/context.xml", "location_type": "protected", "extension": ".xml", "size_bytes": 138, "sha256": "dd6101ce8c920e8089f5aeaf5eb47ec230429839500032195eb515c73efe5c21", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/web.xml", "location_type": "protected", "extension": ".xml", "size_bytes": 91, "sha256": "57609e54dc8a371b17d96f8efa0c03088b502a9a6fb11f6317fcd66cb1e39b44", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/web.xml.old", "location_type": "protected", "extension": ".old", "size_bytes": 93, "sha256": "1d85e942bdf81f07840d9d9449f14da617d02ef47aa7295ecb687873b77f5d8e", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/classes/application.properties", "location_type": "protected", "extension": ".properties", "size_bytes": 324, "sha256": "adc5f4f33393441de87ce3e45cb92fa08435584b643fedb11aa6da459bd1a4b5", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/keystore/app.p12", "location_type": "protected", "extension": ".p12", "size_bytes": 29, "sha256": "266d467f89fb9fdf77fc10b8c87b854c9f9f7b9c975f2b10aff763d4b25f2afa", "scanned_content": false, "scan_note": "Hashed & format-checked (keystore contents require keytool + IT/KMU)", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/lib/vendor-framework-3.1.jar!/org/example/defaults.properties", "location_type": "jar_third_party", "extension": ".properties", "size_bytes": 42, "sha256": "82eb823b17c91abdec2b868c66b413c413342db41b46fbf4d611bbc0fdae9a7e", "scanned_content": true, "scan_note": "JAR entry scanned (1 finding(s))", "container_path": "WEB-INF/lib/vendor-framework-3.1.jar", "manifest_status": "N/A", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/lib/vendor-framework-3.1.jar", "location_type": "protected", "extension": ".jar", "size_bytes": 526, "sha256": "bb5fea8073b45f0b17461ab687ea3492288a214c7a71b16b4b601cfba67b2a06", "scanned_content": true, "scan_note": "JAR archive inspected in-memory", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/service.properties", "location_type": "jar_first_party", "extension": ".properties", "size_bytes": 46, "sha256": "f445d5e80e34678e021bdefb9b4e93264837aba98e9c5aeb7a737d5e90517728", "scanned_content": true, "scan_note": "JAR entry scanned (1 finding(s))", "container_path": "WEB-INF/lib/ysp-customerone-core-1.4.jar", "manifest_status": "N/A", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "WEB-INF/lib/ysp-customerone-core-1.4.jar", "location_type": "protected", "extension": ".jar", "size_bytes": 557, "sha256": "e707e28589d984671f8435609e44caea4755158d4d98f59a3fa0d9a04d2015f5", "scanned_content": true, "scan_note": "JAR archive inspected in-memory", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "protected_component"}, {"path": "css/theme.css", "location_type": "public", "extension": ".css", "size_bytes": 62, "sha256": "db2dee2a872e628978a93859c72ba40fdb7147ed827a7c5e392a890ac22ef472", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "core"}, {"path": "images/badge.svg", "location_type": "public", "extension": ".svg", "size_bytes": 105, "sha256": "94fee6136d2bea46e980626e5d25bd1a93b5013cbcc87c229c35139367b5bddc", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "approved_asset"}, {"path": "images/logo.png", "location_type": "public", "extension": ".png", "size_bytes": 20, "sha256": "d51696591e6a664adeecee08d772d017975c6d8d466d015246afd911ca06d7e8", "scanned_content": false, "scan_note": "Hashed & extension-checked (binary media)", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "approved_asset"}, {"path": "js/app.js", "location_type": "public", "extension": ".js", "size_bytes": 91, "sha256": "dc469d6b523e18d8d85225bb3f085345ecd1fca5d0093ef3ea58fdf3220651da", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "core"}, {"path": "notes/release-notes.txt", "location_type": "public", "extension": ".txt", "size_bytes": 49, "sha256": "83a1ea60d9d128a016e0b9e1d5fd9bf41a09ad1ed143d459f9feea32b07d7f47", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "unapproved"}, {"path": "reports/customer_statement.pdf", "location_type": "public", "extension": ".pdf", "size_bytes": 32, "sha256": "59216c3ae657819b103866aa279a5667b472f97d6b183623df00af5c75d265e9", "scanned_content": false, "scan_note": "Hashed & policy-checked (binary document)", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "unapproved"}, {"path": "reports/daily_tx.jrxml", "location_type": "public", "extension": ".jrxml", "size_bytes": 90, "sha256": "3de3f0d82b368d2019d3c1b1755615af4092d826bc47121dfb4a776e93f07390", "scanned_content": true, "scan_note": "Full text & rule scan completed", "container_path": null, "manifest_status": "MATCH", "is_hidden": false, "is_symlink": false, "extension_tier": "unapproved"}], "not_scanned": [{"path": "WEB-INF/keystore/app.p12", "item_type": "file", "reason_category": "Encrypted/Protected", "reason_detail": "Password-protected keystore contents require manual keytool verification with IT/KMU custody (password never passed to scanner).", "size_bytes": 29, "container_path": null}, {"path": "WEB-INF/lib/vendor-framework-3.1.jar!/org/example/Client.class", "item_type": "archive_entry", "reason_category": "Bytecode", "reason_detail": "Compiled Java .class bytecode inside archive (not decompiled).", "size_bytes": 72, "container_path": "WEB-INF/lib/vendor-framework-3.1.jar"}, {"path": "WEB-INF/lib/ysp-customerone-core-1.4.jar!/com/ysp/customerone/Service.class", "item_type": "archive_entry", "reason_category": "Bytecode", "reason_detail": "Compiled Java .class bytecode inside archive (not decompiled).", "size_bytes": 40, "container_path": "WEB-INF/lib/ysp-customerone-core-1.4.jar"}, {"path": "images/logo.png", "item_type": "file", "reason_category": "Binary Asset", "reason_detail": "Binary image/font/media asset — extension whitelisted & hashed; pixel/binary payload not text-scanned.", "size_bytes": 20, "container_path": null}, {"path": "reports/customer_statement.pdf", "item_type": "file", "reason_category": "Binary Document", "reason_detail": "Binary document/compiled report format — extension/location checked & hashed; internal content not parsed.", "size_bytes": 32, "container_path": null}, {"path": "Post-Deployment HTTP Accessibility Probes", "item_type": "post_deploy_check", "reason_category": "Out of Static Scope", "reason_detail": "Live HTTP 404/403 verification (e.g., WEB-INF/web.xml, META-INF/context.xml, .bak, .git/HEAD) must be run after deployment against the production URL (YSP Sec. 14.1).", "size_bytes": 0, "container_path": null}, {"path": "Runtime-Generated Files & Upload Folders", "item_type": "runtime_check", "reason_category": "Out of Static Scope", "reason_detail": "Files created dynamically during app execution (uploads, reports, temp files, logs) require post-smoke-test `find -newer` check & Wazuh FIM monitoring (YSP Ch. 11).", "size_bytes": 0, "container_path": null}, {"path": "Filesystem Ownership & Permissions", "item_type": "post_deploy_check", "reason_category": "Out of Static Scope", "reason_detail": "Target Oracle Linux permissions (600/640 for keystores, read-only web root for Tomcat account) cannot be determined from a static Windows/archive scan (YSP Sec. 9.4 & Table 12-1).", "size_bytes": 0, "container_path": null}, {"path": "IT/KMU Credential Provenance & Approved Encryption Mechanism", "item_type": "post_deploy_check", "reason_category": "Out of Static Scope", "reason_detail": "Static analysis cannot prove whether a valid-looking ciphertext was generated by IT/KMU (vs. Delivery Team). Human attestation with IT/KMU is mandatory (YSP Ch. 7 & 8).", "size_bytes": 0, "container_path": null}], "checklist": [{"no": 1, "item": "Verify every file received from Delivery", "expected": "All files reviewed; inventory retained", "status": "Needs Review", "evidence_ref": "1 item(s) require review: F-0004", "notes": ""}, {"no": 2, "item": "Check .zip, .tar, .gz, .txt files in public folders", "expected": "None present", "status": "Fail", "evidence_ref": "2 blocking finding(s): F-0002, F-0018", "notes": ""}, {"no": 3, "item": "Check backup files (.bak, .old, _backup, ~, .orig)", "expected": "None present", "status": "Fail", "evidence_ref": "2 blocking finding(s): F-0003, F-0007", "notes": ""}, {"no": 4, "item": "Verify approved extensions in public folders", "expected": "Only whitelisted web/approved extensions", "status": "Fail", "evidence_ref": "6 blocking finding(s): F-0005, F-0016, F-0002, F-0018, F-0019", "notes": ""}, {"no": 5, "item": "Check new or non-standard extensions", "expected": "CISO prior approval obtained", "status": "Fail", "evidence_ref": "3 blocking finding(s): F-0016, F-0002, F-0018", "notes": ""}, {"no": 6, "item": "Review all configuration files", "expected": "All entries understood & clean", "status": "Fail", "evidence_ref": "1 blocking finding(s): F-0005", "notes": ""}, {"no": 7, "item": "Check for clear-text passwords", "expected": "None present", "status": "Fail", "evidence_ref": "3 blocking finding(s): F-0006, F-0008, F-0015", "notes": ""}, {"no": 8, "item": "Check for clear-text API keys", "expected": "None present", "status": "Fail", "evidence_ref": "3 blocking finding(s): F-0006, F-0008, F-0015", "notes": ""}, {"no": 9, "item": "Verify sensitive configuration values", "expected": "Protected using approved mechanism", "status": "Fail", "evidence_ref": "3 blocking finding(s): F-0006, F-0008, F-0015", "notes": ""}, {"no": 10, "item": "Verify 32-character hexadecimal values", "expected": "Correct format and approved encryption verified", "status": "Fail", "evidence_ref": "1 blocking finding(s): F-0006", "notes": ""}, {"no": 11, "item": "Verify private key formats", "expected": "Only .p12 or .jceks", "status": "Needs Review", "evidence_ref": "1 item(s) require review: F-0013", "notes": ""}, {"no": 12, "item": "Verify private key locations", "expected": "Protected; not publicly accessible", "status": "Needs Review", "evidence_ref": "1 item(s) require review: F-0013", "notes": ""}, {"no": 13, "item": "Check JRXML files and folders in public locations", "expected": "None present", "status": "Fail", "evidence_ref": "1 blocking finding(s): F-0020", "notes": ""}, {"no": 14, "item": "Check PDF files in public locations", "expected": "None present", "status": "Fail", "evidence_ref": "1 blocking finding(s): F-0019", "notes": ""}, {"no": 15, "item": "Review context.xml", "expected": "No clear-text database passwords", "status": "Fail", "evidence_ref": "2 blocking finding(s): F-0006, F-0005", "notes": ""}, {"no": 16, "item": "Review all other configuration files", "expected": "No clear-text credentials", "status": "Fail", "evidence_ref": "3 blocking finding(s): F-0006, F-0008, F-0015", "notes": ""}, {"no": 17, "item": "Verify source of production-sensitive configuration", "expected": "IT/KMU only", "status": "Fail", "evidence_ref": "Sensitive values detected in package — confirm not from Delivery", "notes": ""}, {"no": 18, "item": "Check whether Delivery supplied sensitive values", "expected": "None received", "status": "Fail", "evidence_ref": "3 blocking finding(s): F-0006, F-0008, F-0015", "notes": ""}, {"no": 19, "item": "Check whether production secrets are embedded in the patch", "expected": "None present", "status": "Fail", "evidence_ref": "3 blocking finding(s): F-0006, F-0008, F-0015", "notes": ""}, {"no": 20, "item": "Verify application upload/download locations", "expected": "Outside public folders", "status": "Fail", "evidence_ref": "1 blocking finding(s): F-0012", "notes": ""}, {"no": 21, "item": "Verify application-generated temporary files", "expected": "Not created in public folders", "status": "Fail", "evidence_ref": "1 blocking finding(s): F-0012", "notes": ""}, {"no": 22, "item": "Verify application file permissions", "expected": "Only authorised access", "status": "Manual Verification", "evidence_ref": "Verify on target Oracle Linux host (600/640 keystores, RO web root)", "notes": ""}, {"no": 23, "item": "Verify HTTP accessibility of sensitive files", "expected": "Sensitive files not accessible (404/403)", "status": "Manual Verification", "evidence_ref": "Run YSP Sec. 14.1 curl probes after deployment", "notes": ""}, {"no": 24, "item": "Record security validation results", "expected": "Evidence maintained", "status": "Pass", "evidence_ref": "Generated by YSP DeployGuard at 2026-12-22T20:35:00+05:30", "notes": ""}, {"no": 25, "item": "Confirm deployment readiness", "expected": "All mandatory checks passed", "status": "Fail", "evidence_ref": "Decision: DO NOT DEPLOY (Found 12 issue(s) that MUST be fixed before deploying (5 Critical, 6 High). Please stop this deployment and fix the items below (YSP Ch. 13).)", "notes": ""}], "config_diffs": [{"file_path": "WEB-INF/classes/application.properties", "baseline_path": "C:\\Users\\ganga\\.gemini\\antigravity\\scratch\\ysp-deploy-guard\\sample_data\\customerone_prod_baseline\\WEB-INF\\classes\\application.properties", "added_lines": 5, "removed_lines": 3, "diff_lines": ["--- baseline/WEB-INF/classes/application.properties", "+++ package/WEB-INF/classes/application.properties", "@@ -3,5 +3,7 @@", " mail.password=", " proxy.password=${IT_KMU_PROXY_PASS}", "-logging.level.root=INFO", "-allowedOrigins=https://bank.example.com", "-upload.dir=/app/customerone/secure/uploads", "+jwt.secret=****[REDACTED: len=28]", "+api.secret=****[REDACTED: len=32, hex32, printable=5/16]", "+logging.level.root=DEBUG", "+allowedOrigins=*", "+upload.dir=/app/tomcat/customerone/webapps/customerone/uploads"]}], "extension_breakdown": {".xml": 3, ".jsp": 2, ".jar": 2, ".html": 1, ".jsp_26_backup": 1, ".old": 1, ".properties": 1, ".p12": 1, ".css": 1, ".svg": 1, ".png": 1, ".js": 1, ".txt": 1, ".pdf": 1, ".jrxml": 1}, "not_scanned_breakdown": {"Out of Static Scope": 4, "Bytecode": 2, "Encrypted/Protected": 1, "Binary Asset": 1, "Binary Document": 1}, "warnings": [], "expired_exceptions": [], "manifest_details": {"status": "VERIFIED", "manifest_file": "C:\\Users\\ganga\\.gemini\\antigravity\\scratch\\ysp-deploy-guard\\sample_data\\customerone_REL-2026-123.sha256", "matched": 19, "mismatched": 0, "missing": 0, "missing_files": [], "unlisted": 0}}</script>
+<script>
+  const REPORT = JSON.parse(document.getElementById('reportData').textContent);
+  let activeTab = 'ACTIVE';
+
+  function toggleFindingDetail(id) {
+    const row = document.getElementById('detail-' + id);
+    const chev = document.getElementById('chev-' + id);
+    if (!row) return;
+    const isHidden = row.style.display === 'none';
+    row.style.display = isHidden ? 'table-row' : 'none';
+    if (chev) chev.classList.toggle('open', isHidden);
+  }
+
+  function setTab(tab, btn) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFindingFilters();
+  }
+
+  function applyFindingFilters() {
+    const q = (document.getElementById('fSearch').value || '').trim().toLowerCase();
+    const cat = document.getElementById('fCat').value;
+    const sev = document.getElementById('fSev').value;
+    const rows = document.querySelectorAll('tr.finding-row');
+    let visible = 0;
+
+    rows.forEach(row => {
+      const id = row.querySelector('.id-cell')?.innerText.replace('▸','').trim();
+      const detailRow = document.getElementById('detail-' + id);
+      const st = row.dataset.status;
+      const ed = row.dataset.editable === 'true';
+      const rCat = row.dataset.category;
+      const rSev = row.dataset.severity;
+      const blob = row.dataset.search || '';
+
+      let tabOk = true;
+      if (activeTab === 'ACTIVE') tabOk = st !== 'SUPPRESSED';
+      else if (activeTab === 'EDITABLE') tabOk = st !== 'SUPPRESSED' && ed;
+      else if (activeTab === 'THIRD_PARTY') tabOk = st !== 'SUPPRESSED' && !ed;
+      else if (activeTab === 'FAIL') tabOk = st === 'FAIL';
+      else if (activeTab === 'REVIEW') tabOk = st === 'NEEDS_REVIEW';
+      else if (activeTab === 'SUPPRESSED') tabOk = st === 'SUPPRESSED';
+
+      const ok = tabOk && (cat === 'ALL' || rCat === cat) && (sev === 'ALL' || rSev === sev) && (!q || blob.includes(q));
+      row.style.display = ok ? '' : 'none';
+      if (!ok && detailRow) {
+        detailRow.style.display = 'none';
+        const chev = document.getElementById('chev-' + id);
+        if (chev) chev.classList.remove('open');
+      }
+      if (ok) visible++;
+    });
+
+    document.getElementById('fCountLabel').textContent = visible + ' shown';
+    const empty = document.getElementById('noFilterMatch');
+    if (empty) empty.style.display = (rows.length > 0 && visible === 0) ? 'block' : 'none';
+  }
+
+  function applyHashFilters() {
+    const q = (document.getElementById('hSearch').value || '').trim().toLowerCase();
+    const sc = document.getElementById('hScope').value;
+    const rows = document.querySelectorAll('tr.hash-row');
+    let visible = 0;
+    rows.forEach(r => {
+      const ok = (sc === 'ALL' || r.dataset.scope === sc) && (!q || (r.dataset.search || '').includes(q));
+      r.style.display = ok ? '' : 'none';
+      if (ok) visible++;
+    });
+    document.getElementById('hCountLabel').textContent = visible + ' of ' + rows.length + ' files';
+  }
+
+  function copyText(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => btn.textContent = prev, 1200);
+      });
+    }
+  }
+
+  function csvEsc(v) {
+    const s = String(v == null ? '' : v);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function triggerDownload(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function safeSlug(s) {
+    return String(s || 'report').replace(/[^a-zA-Z0-9_-]+/g, '_');
+  }
+
+  function downloadJson() {
+    triggerDownload(
+      JSON.stringify(REPORT, null, 2),
+      'ysp_deployguard_' + safeSlug(REPORT.deployment_ref) + '.json',
+      'application/json'
+    );
+  }
+
+  function downloadFindingsCsv() {
+    const cols = ['id','status','severity','category','rule_id','location_type','editable','title','file_path','line_number','parameter_name','redacted_evidence','ysp_reference','remediation'];
+    const all = (REPORT.findings || []).concat(REPORT.suppressed_findings || []);
+    const lines = [cols.join(',')].concat(all.map(f => cols.map(c => csvEsc(f[c])).join(',')));
+    triggerDownload(lines.join('\r\n'), 'ysp_findings_' + safeSlug(REPORT.deployment_ref) + '.csv', 'text/csv');
+  }
+
+  function downloadHashesCsv() {
+    const cols = ['path','location_type','extension','extension_tier','size_bytes','sha256','manifest_status','scanned_content','scan_note'];
+    const lines = [cols.join(',')].concat((REPORT.file_records || []).map(r => cols.map(c => csvEsc(r[c])).join(',')));
+    triggerDownload(lines.join('\r\n'), 'ysp_hashes_' + safeSlug(REPORT.deployment_ref) + '.csv', 'text/csv');
+  }
+
+  applyFindingFilters();
+  applyHashFilters();
+</script>
+</body>
+</html>

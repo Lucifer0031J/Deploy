@@ -1,0 +1,27 @@
+{
+  "name": "YSP Strict CISO Baseline Policy",
+  "profile": "strict-ciso",
+  "allowed_core_extensions": [".html", ".js", ".css", ".jsp"],
+  "allowed_asset_extensions": [".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".bmp", ".avif", ".svg"],
+  "treat_asset_extensions_as_review": true,
+  "allow_jspx_in_public": false,
+  "protected_dirs": ["web-inf", "meta-inf"],
+  "first_party_jar_patterns": [
+    "ysp-*",
+    "ysp_*",
+    "customerone*",
+    "yalamanchili*"
+  ],
+  "first_party_vendors": ["yalamanchili", "ysp"],
+  "fail_on_third_party_jar_secrets": false,
+  "fail_on_third_party_jar_private_key": false,
+  "max_file_size_bytes": 10485760,
+  "max_archive_entry_bytes": 52428800,
+  "max_total_uncompressed_bytes": 524288000,
+  "max_archive_entries": 50000,
+  "max_compression_ratio": 100.0,
+  "max_archive_depth": 3,
+  "max_session_timeout_minutes": 30,
+  "inspect_jars": true,
+  "inspect_nested_archives": true
+}
