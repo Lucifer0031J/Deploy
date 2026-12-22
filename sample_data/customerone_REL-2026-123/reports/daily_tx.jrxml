@@ -1,0 +1,1 @@
+<jasperReport name='daily_tx'><queryString>SELECT * FROM tx</queryString></jasperReport>

@@ -7,8 +7,8 @@ __pycache__/
 .venv/
 venv/
 
-# Runtime scan output (keep sample_reports/ committed for demo)
-reports/
+# Runtime scan output (keep sample_reports/ and sample_data/*/reports/ committed for demo)
+/reports/
 
 # OS / editor artifacts
 .DS_Store
